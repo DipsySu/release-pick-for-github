@@ -212,10 +212,10 @@ function detectArch(name: string): Arch {
   if (hasToken(lower, 'x86_64|x86-64|x86\\.64|x64|amd64|win64|intel|64bit|64-bit|x86_64-v[234]')) {
     return 'x64';
   }
-  // Bare numbers are ambiguous unless they directly follow a platform name.
-  const numeric = lower.match(/(?:^|[^a-z0-9])(?:windows|macos|linux)[-_](64|86)(?=[-_.]|$)/);
+  // Only interpret bare numbers in a platform suffix (including v2rayN's linux-rhel-64).
+  const numeric = lower.match(/(?:^|[^a-z0-9])(?:windows|macos|linux(?:[-_]rhel)?)[-_](64|86)(?=[-_.]|$)/);
   if (numeric) return numeric[1] === '64' ? 'x64' : 'x86';
-  if (hasToken(lower, 'armv7l?|armhf|armeabi-v7a|armeabi|armv6l?|arm32|arm32v7a?')) {
+  if (hasToken(lower, 'arm[-_]?v7[al]?|armhf|armeabi-v7a|armeabi|armv6l?|arm[-_]?32(?:v7a?)?')) {
     return 'armv7';
   }
   if (hasToken(lower, 'i386|i486|i586|i686|ia32|x86|win32|32bit|32-bit')) {
@@ -227,7 +227,11 @@ function detectArch(name: string): Arch {
 function detectAuxiliary(name: string, os: OS): boolean {
   // Extensionless zsh completion functions, man pages and desktop integration files.
   if (os === 'other' && /^_[a-z][a-z0-9_-]*$/i.test(name)) return true;
-  if (/\.[1-8]\.gz$/i.test(name) || /\.(?:bash|fish|zsh|info|desktop|svg|zsync|terminfo)$/i.test(name)) return true;
+  if (/\.[1-8]\.gz$/i.test(name) || /\.(?:bash|fish|zsh|info|desktop|svg|zsync|terminfo|admx|adml)$/i.test(name)) return true;
+
+  // Symbol archives and Group Policy templates are useful alongside an installer.
+  if (/\.(?:zip|7z|tar\.(?:gz|xz|zst)|tgz)$/i.test(name) &&
+      hasToken(name, 'symbols|debug[-_]?symbols|group[-_]?policy[-_]?object[-_]?files|admx')) return true;
 
   // Restrict update markers to archive suffixes. Names like "delta-linux-x64"
   // and "system-update-helper.exe" can themselves be full applications.
@@ -293,13 +297,17 @@ function getFormatBonus(os: OS, format: string, lowerName: string): number {
   return bonus;
 }
 
+function isCli(name: string): boolean {
+  return hasToken(name, 'cli') && !hasToken(name, 'gui');
+}
+
 function getAuxiliaryPenalty(lowerName: string): number {
   let penalty = 0;
   if (hasToken(lowerName, 'debug|dbg|symbols|dsym')) penalty += 35;
   if (hasToken(lowerName, 'updater|update-only|delta|patch')) penalty += 30;
   if (hasToken(lowerName, 'headless|server|daemon|service')) penalty += 15;
   if (hasToken(lowerName, 'manpage|completions?|terminfo|bindings|metainfo|appdata')) penalty += 30;
-  if (hasToken(lowerName, 'cli') && !hasToken(lowerName, 'gui')) penalty += 8;
+  if (isCli(lowerName)) penalty += 8;
   if (hasToken(lowerName, 'webapi')) penalty += 18;
   if (hasToken(lowerName, 'aot')) penalty += 8;
   // Desktop archives are valid applications. Keep them close to the generic
@@ -316,6 +324,12 @@ function computeScore(asset: ClassifiedAsset, target: PlatformInfo): number {
   if (asset.os !== target.os) return -1;
 
   let score = 100;
+  const lower = asset.name.toLowerCase();
+  // A plain installer may omit the CPU entirely. A named CPU we cannot match
+  // must never be treated as an architecture-neutral download.
+  if (asset.arch === 'unknown' && hasToken(lower,
+    'arm(?:v?\\d+[a-z0-9]*)?|aarch\\d+|riscv\\d*[a-z]*|(?:ppc|powerpc)\\d*(?:le)?|s390x?|loong(?:arch)?64|mips(?:64)?(?:el)?|sparc(?:64)?'
+  )) return 0;
 
   if (target.arch === 'unknown') {
     if (asset.arch === 'universal') score += 35;
@@ -335,10 +349,9 @@ function computeScore(asset: ClassifiedAsset, target: PlatformInfo): number {
     score += 5;
   } else {
     // Incompatible architecture (e.g., arm64 binary on x64 host, armv7 on x64)
-    score -= 80;
+    return 0;
   }
 
-  const lower = asset.name.toLowerCase();
   score += getFormatBonus(asset.os, asset.format, lower);
   score -= getAuxiliaryPenalty(lower);
 
@@ -374,16 +387,25 @@ export function organizeAssets(assets: AssetItem[], target: PlatformInfo): Organ
   }
 
   // Select top 1..3 recommended items (score >= 100, within 35 points of max score)
-  const eligible = classified
-    .filter((item) => !item.isSource && !item.isMeta && !item.isAuxiliary && item.score >= 100)
-    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const eligible = classified.filter((item) => item.score >= 100);
+  // Prefer the ordinary app over a same-architecture CLI even when only the
+  // CLI ships as an executable. CLI-only releases keep their original scores.
+  const bestApp = new Map<Arch, number>();
+  for (const item of eligible) {
+    if (!isCli(item.name)) bestApp.set(item.arch, Math.max(bestApp.get(item.arch) ?? 0, item.score));
+  }
+  for (const item of eligible) {
+    const appScore = bestApp.get(item.arch);
+    if (appScore !== undefined && isCli(item.name)) item.score = Math.min(item.score, appScore - 1);
+  }
+  eligible.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
   const recommended: ClassifiedAsset[] = [];
   if (eligible.length > 0) {
     const maxScore = eligible[0].score;
     for (const item of eligible) {
       if (recommended.length >= 3) break;
-      if (maxScore - item.score <= 35) {
+      if (item.score >= 100 && maxScore - item.score <= 35) {
         item.isRecommended = true;
         recommended.push(item);
       }
@@ -416,8 +438,8 @@ export function organizeAssets(assets: AssetItem[], target: PlatformInfo): Organ
             };
       items.sort((a, b) => {
         if (a.isRecommended !== b.isRecommended) return a.isRecommended ? -1 : 1;
-        const sa = computeScore(a, sortTarget);
-        const sb = computeScore(b, sortTarget);
+        const sa = sortTarget === target ? a.score : computeScore(a, sortTarget);
+        const sb = sortTarget === target ? b.score : computeScore(b, sortTarget);
         if (sa !== sb) return sb - sa;
         return a.name.localeCompare(b.name);
       });

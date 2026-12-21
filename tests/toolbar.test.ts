@@ -44,4 +44,20 @@ describe('release toolbar', () => {
     expect(bar.querySelector('[data-grp-control=collapseLongNotes]')).not.toBeNull();
     expect(createToolbar(mac, true).querySelector('[data-grp-control=collapseLongNotes]')).toBeNull();
   });
+
+  it('uses the shared matrix for every platform choice', () => {
+    const bar = createToolbar(mac, false);
+    expect(bar.querySelectorAll('.grp-platform-option[data-os=macos]')).toHaveLength(2);
+    expect(bar.querySelectorAll('.grp-platform-option[data-os=windows]')).toHaveLength(3);
+    expect(bar.querySelectorAll('.grp-platform-option[data-os=linux]')).toHaveLength(4);
+    expect(bar.querySelectorAll('.grp-platform-option[data-os=android]')).toHaveLength(4);
+    expect(bar.querySelectorAll('.grp-platform-option[data-os=ios]')).toHaveLength(1);
+  });
+
+  it('shows the detected compatible architecture for an explicit OS with Auto architecture', () => {
+    const bar = createToolbar(mac, false);
+    syncToolbar(bar, { ...DEFAULT_SETTINGS, osOverride: 'macos', archOverride: 'auto' }, mac);
+    expect(bar.querySelector('[data-os=macos][data-arch=arm64]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(bar.querySelectorAll('[aria-pressed=true][data-os=macos]')).toHaveLength(1);
+  });
 });

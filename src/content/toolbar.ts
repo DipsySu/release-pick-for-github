@@ -1,5 +1,5 @@
 import type { Arch, LayoutMode, OS, PlatformInfo, Settings } from '../types';
-import { getOsLabel } from '../core/platform';
+import { getOsLabel, normalizeArchitectureOverride, PLATFORM_ARCHITECTURES, type SupportedOS } from '../core/platform';
 import { saveSettings } from '../core/storage';
 import { ICONS, getOsIcon } from './icons';
 import { createPopover } from './popover';
@@ -20,14 +20,6 @@ function button(className: string, label: string, icon?: string) {
   btn.append(text);
   return btn;
 }
-
-const PLATFORMS: [OS, Arch[]][] = [
-  ['macos', ['arm64', 'x64']],
-  ['windows', ['x64', 'arm64', 'x86']],
-  ['linux', ['x64', 'arm64', 'armv7', 'x86']],
-  ['android', ['arm64', 'armv7', 'x64', 'x86']],
-  ['ios', ['arm64']],
-];
 
 function platformPicker(detected: PlatformInfo) {
   const wrapper = document.createElement('div');
@@ -50,7 +42,7 @@ function platformPicker(detected: PlatformInfo) {
   }
   const auto = option('auto', 'auto', 'Auto · ' + platformName(detected));
   menu.append(auto);
-  for (const [os, chips] of PLATFORMS) {
+  for (const [os, chips] of Object.entries(PLATFORM_ARCHITECTURES) as Array<[SupportedOS, readonly Arch[]]>) {
     const line = document.createElement('div');
     line.className = 'grp-platform-line';
     const label = document.createElement('span');
@@ -118,8 +110,12 @@ export function syncToolbar(bar: HTMLElement, settings: Settings, target: Platfo
     trigger.innerHTML = getOsIcon(target.os) + '<span></span>' + ICONS.chevronDown;
     trigger.querySelector('span')!.textContent = label;
   }
+  const automatic = settings.osOverride === 'auto'
+    && normalizeArchitectureOverride(target.os, settings.archOverride) === 'auto';
   for (const btn of bar.querySelectorAll<HTMLButtonElement>('.grp-platform-option')) {
-    const selected = btn.dataset.os === settings.osOverride && btn.dataset.arch === settings.archOverride;
+    const selected = automatic
+      ? btn.dataset.os === 'auto'
+      : btn.dataset.os === target.os && btn.dataset.arch === target.arch;
     btn.setAttribute('aria-pressed', String(selected));
   }
   for (const btn of bar.querySelectorAll<HTMLButtonElement>('.grp-seg-btn')) {

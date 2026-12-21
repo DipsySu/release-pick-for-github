@@ -1,4 +1,9 @@
-import { detectUserPlatform, formatPlatformLabel } from '../core/platform';
+import {
+  detectUserPlatform,
+  formatPlatformLabel,
+  getSupportedArchitectures,
+  normalizeArchitectureOverride,
+} from '../core/platform';
 import { loadSettings, saveSettings } from '../core/storage';
 import type { Arch, LayoutMode, OS, Settings } from '../types';
 
@@ -28,11 +33,20 @@ async function initPopup(): Promise<void> {
     platformEl.textContent = `Detected: ${formatPlatformLabel(detected)}`;
   }
 
+  const renderArchitectureOptions = (os: OS | 'auto', selected: Arch | 'auto') => {
+    const platform = os === 'auto' ? detected.os : os;
+    archSelect.replaceChildren(new Option('Auto', 'auto'));
+    for (const arch of getSupportedArchitectures(platform)) {
+      archSelect.add(new Option(arch, arch));
+    }
+    archSelect.value = normalizeArchitectureOverride(platform, selected);
+  };
+
   const applyUI = (s: Settings) => {
     enabledToggle.checked = s.enabled;
     controlsBody.classList.toggle('section--disabled', !s.enabled);
     osSelect.value = s.osOverride;
-    archSelect.value = s.archOverride;
+    renderArchitectureOptions(s.osOverride, s.archOverride);
     collapseToggle.checked = s.collapseLongNotes;
     sidebarToggle.checked = s.repoSidebarQuickPick;
     for (const btn of layoutButtons) {
@@ -61,11 +75,16 @@ async function initPopup(): Promise<void> {
   }
 
   osSelect.addEventListener('change', () => {
-    void commit({ osOverride: osSelect.value as OS | 'auto' });
+    const os = osSelect.value as OS | 'auto';
+    const arch = os === 'auto' ? 'auto' : normalizeArchitectureOverride(os, archSelect.value as Arch | 'auto');
+    renderArchitectureOptions(os, arch);
+    void commit({ osOverride: os, archOverride: arch });
   });
 
   archSelect.addEventListener('change', () => {
-    void commit({ archOverride: archSelect.value as Arch | 'auto' });
+    const os = osSelect.value as OS | 'auto';
+    const arch = normalizeArchitectureOverride(os === 'auto' ? detected.os : os, archSelect.value as Arch | 'auto');
+    void commit({ archOverride: arch });
   });
 
   collapseToggle.addEventListener('change', () => {

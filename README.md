@@ -4,8 +4,8 @@ A lightweight Chrome (Manifest V3) extension that reorganizes GitHub Releases pa
 
 ## Features
 
-- **One recommended download** appears above the notes with its format, size and available verification action. The arrow beside the button reveals up to two more matches. When there is no match, the file list opens automatically.
-- **Target platform** defaults to the detected system. Pick a different OS and architecture in the toolbar, or choose **Auto** to restore detection. Use the gear to manage long notes and the repository sidebar.
+- **One recommended download** appears above the notes with its format, size and available verification action. When both a desktop app and a CLI are available for the same platform and architecture, the desktop app takes priority. The arrow beside the button reveals up to two more matches. When there is no match, the file list opens automatically.
+- **Target platform** defaults to the detected system. Pick a different OS and architecture in the toolbar, or choose **Auto** to restore detection. Changing OS in the popup resets an incompatible architecture to **Auto**. Use the gear to manage long notes and the repository sidebar.
 - **Release channels** distinguish stable downloads from pre-release and nightly builds. Preview cards include a shortcut to GitHub's latest stable release.
 - **Three layouts** are available from the toolbar.
   - **Top Card** places the download above the release notes by default.
@@ -13,11 +13,12 @@ A lightweight Chrome (Manifest V3) extension that reorganizes GitHub Releases pa
   - **Native** restores GitHub's layout and keeps the toolbar available.
 - **Browse files** expands the full list. Releases with five or more files have a search field. Typing searches all files, then you can narrow matches by platform. Each tab shows its match count. Clear the query or press Esc to restore the previous tab. Use the arrow keys on a tab to switch groups, or **More** in compact layouts.
 - **Platform Tabs & Noise Reduction**: Groups assets into `macOS`, `Windows`, `Linux`, `Android`, `iOS`, `Other`, and tucks `.sha256`, `.sig`, `.asc`, `.blockmap`, updater manifests, and `Source code` archives into `Checksums & Source`.
-- **Supporting files** remain searchable and downloadable. The extension excludes recognized update archives, manual pages, shell completions, and desktop integration files from installer counts and recommendations.
+- **Supporting files** remain searchable and downloadable. The extension excludes recognized update archives, debug symbols, Group Policy templates, manual pages, shell completions, and desktop integration files from installer counts and recommendations.
 - **One-Click SHA-256 Copy & Pairing**: Copies inline GitHub SHA-256 digests directly, or links standalone `.sha256`/`.sig` files next to their installer.
 - **Collapsible Long Release Notes**: Automatically trims long changelogs on `/releases` list pages with an expand/collapse button.
 - **Repo Home Sidebar Quick Pick**: Adds a compact direct download button in the repository homepage's `Releases` sidebar section.
-- **Zero API Rate Limits & Private Repo Support**: Parses GitHub's same-origin `/releases/expanded_assets/<tag>` HTML fragment directly—no API tokens, no backend servers, no 60 req/hr limit.
+- **Asset loading** uses GitHub's same-origin `/releases/expanded_assets/<tag>` HTML fragment with your existing GitHub access. No API token or separate backend is required. If the fragment cannot be loaded or parsed, GitHub's native files remain visible.
+- **Freshness** is checked each time you revisit a nightly release. Other release file lists are cached for up to five minutes within the page session.
 - **Native GitHub Theme Support**: Built with GitHub Primer CSS variables for seamless light, dark, and dimmed themes.
 
 ## Build & Load in Chrome

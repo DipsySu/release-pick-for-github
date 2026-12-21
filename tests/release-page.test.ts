@@ -74,6 +74,26 @@ function setupReleasesDOM() {
   Object.defineProperty(notes, 'scrollHeight', { value: 680, configurable: true });
 }
 
+function setupSingleReleaseDOM(tag = 'v2', includeFragment = true) {
+  window.history.pushState({}, '', `/alacritty/alacritty/releases/tag/${tag}`);
+  document.body.innerHTML = `
+    <div data-hpc>
+      <div class="Box">
+        <div class="Box-body">
+          <h1>Alacritty ${tag}</h1>
+          <div data-test-selector="body-content" class="markdown-body">
+            <a href="/other/tool/releases/tag/v1">Other repository</a>
+            <a href="/alacritty/alacritty/releases/tag/v1">Previous release</a>
+          </div>
+        </div>
+        <div class="Box-footer"><details-toggle><details open><summary>Assets</summary>
+          ${includeFragment ? `<include-fragment src="/alacritty/alacritty/releases/expanded_assets/${tag}"></include-fragment>` : ''}
+          <a href="/alacritty/alacritty/releases/download/${tag}/Alacritty-${tag}.dmg">Alacritty-${tag}.dmg</a>
+        </details></details-toggle></div>
+      </div>
+    </div>`;
+}
+
 async function flushPromises() {
   await new Promise((r) => setTimeout(r, 0));
   await new Promise((r) => setTimeout(r, 0));
@@ -196,6 +216,96 @@ describe('ReleasePageController DOM integration', () => {
     expect(document.querySelector('.grp-panel-host')?.classList.contains('grp-hidden')).toBe(true);
     expect(document.querySelector('.grp-notes-collapsed')).toBeNull();
     expect(document.querySelector('.grp-notes-toggle:not(.grp-hidden)')).toBeNull();
+  });
+
+  it('uses the current single-release tag even after native assets replace the fragment', async () => {
+    setupSingleReleaseDOM('v2/rebuild', false);
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(MOCK_EXPANDED_HTML.replaceAll('v0.17.0', 'v2/rebuild'))
+    );
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, { os: 'macos', arch: 'arm64' }, { os: 'macos', arch: 'arm64' });
+    ctrl.mount();
+    await flushPromises();
+
+    expect(fetch).toHaveBeenCalledWith('/alacritty/alacritty/releases/expanded_assets/v2/rebuild', expect.any(Object));
+    expect(document.querySelector<HTMLAnchorElement>('.grp-download')?.pathname).toContain('/releases/download/v2/rebuild/');
+    expect(document.querySelector('details-toggle')?.classList.contains('grp-hidden-native')).toBe(true);
+  });
+
+  it('does not treat links in release notes or another repository as list-page release headers', async () => {
+    setupReleasesDOM();
+    const body = document.querySelector('.markdown-body')!;
+    body.innerHTML = '<a href="/other/tool/releases/tag/v99">Foreign tag</a><a href="/alacritty/alacritty/releases/tag/v1">Old tag</a>';
+    // The native fragment is the one valid list-page source and remains authoritative.
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, { os: 'macos', arch: 'arm64' }, { os: 'macos', arch: 'arm64' });
+    ctrl.mount();
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledWith('/alacritty/alacritty/releases/expanded_assets/v0.17.0', expect.any(Object));
+  });
+
+  it('uses only the matching release header when a list item has no asset fragment yet', async () => {
+    window.history.pushState({}, '', '/alacritty/alacritty/releases');
+    document.body.innerHTML = `
+      <section data-release-anchor="v2"><div class="Box"><div class="Box-body">
+        <div><a href="/alacritty/alacritty/releases/tag/v2">Release v2</a></div>
+        <div class="markdown-body"><a href="/alacritty/alacritty/releases/tag/v1">Old release</a><a href="/other/tool/releases/tag/v9">Foreign release</a></div>
+      </div><div class="Box-footer"><details-toggle><details><summary>Assets</summary></details></details-toggle></div></div></section>`;
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, { os: 'macos', arch: 'arm64' }, { os: 'macos', arch: 'arm64' });
+    ctrl.mount();
+    await flushPromises();
+    expect(fetch).toHaveBeenCalledWith('/alacritty/alacritty/releases/expanded_assets/v2', expect.any(Object));
+  });
+
+  it('leaves a list entry native if the only tags are foreign or inside the notes', async () => {
+    document.querySelector('include-fragment')!.setAttribute(
+      'data-deferred-src', 'https://example.org/alacritty/alacritty/releases/expanded_assets/unrelated'
+    );
+    document.querySelector('.Box-body a')!.setAttribute('href', '/other/tool/releases/tag/v1');
+    document.querySelector('.markdown-body')!.innerHTML = '<a href="/alacritty/alacritty/releases/tag/v1">Old tag</a>';
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    new ReleasePageController(DEFAULT_SETTINGS, mac, mac).mount();
+    await flushPromises();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(document.querySelector('.grp-panel-host, .grp-hidden-native')).toBeNull();
+  });
+
+  it('restores native assets and full notes when a successful response has no assets', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<div>Sign in required</div>', { status: 200 })));
+    const ctrl = new ReleasePageController(
+      { ...DEFAULT_SETTINGS, layout: 'split', collapseLongNotes: true },
+      { os: 'macos', arch: 'arm64' },
+      { os: 'macos', arch: 'arm64' }
+    );
+    ctrl.mount();
+    await flushPromises();
+
+    const details = document.querySelector('details-toggle')!;
+    const notes = document.querySelector('.markdown-body')!;
+    expect(details.classList.contains('grp-hidden-native')).toBe(false);
+    expect(document.querySelector('.grp-panel-host')?.classList.contains('grp-hidden')).toBe(true);
+    expect(notes.classList.contains('grp-notes-collapsed')).toBe(false);
+    ctrl.update({ ...DEFAULT_SETTINGS, layout: 'top' }, { os: 'macos', arch: 'arm64' }, { os: 'macos', arch: 'arm64' });
+    expect(details.classList.contains('grp-hidden-native')).toBe(false);
+  });
+
+  it('updates the file and copy action when returning to a rebuilt nightly in the same document', async () => {
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    for (const build of ['100', '200']) {
+      setupSingleReleaseDOM('nightly');
+      const html = MOCK_EXPANDED_HTML.replaceAll('/download/v0.17.0/', '/download/nightly/')
+        .replaceAll('Alacritty-v0.17.0.dmg', 'Alacritty-' + build + '.dmg')
+        .replace('sha256:abc123', 'sha256:' + build);
+      vi.mocked(fetch).mockResolvedValueOnce(new Response(html));
+      ctrl.mount();
+      await flushPromises();
+      expect(document.querySelector<HTMLAnchorElement>('.grp-download')?.pathname)
+        .toBe('/alacritty/alacritty/releases/download/nightly/Alacritty-' + build + '.dmg');
+      expect(document.querySelector<HTMLButtonElement>('.grp-rec-controls .grp-icon-btn')?.title)
+        .toContain('sha256:' + build);
+      ctrl.cleanup();
+    }
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it('separates supporting files from installers and leaves them searchable', async () => {

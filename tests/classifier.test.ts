@@ -95,6 +95,63 @@ describe('classifyAsset', () => {
 });
 
 describe('organizeAssets against real-world release catalogs', () => {
+  it('recognizes v2rayN RHEL packages and never promotes them to a 32-bit target', () => {
+    const files = [
+      'v2rayN-linux-rhel-64.rpm', 'v2rayN-linux-rhel-arm64.rpm',
+      'v2rayN-linux-64.deb', 'v2rayN-linux-arm64.deb',
+    ].map((name) => mk(name));
+    expect(classifyAsset(files[0]).arch).toBe('x64');
+    for (const arch of ['armv7', 'x86'] as const) {
+      const result = organizeAssets(files, { os: 'linux', arch });
+      expect(result.recommended).toEqual([]);
+      expect(result.groups[0].items).toHaveLength(files.length);
+    }
+    for (const arch of ['x64', 'arm64'] as const) {
+      const result = organizeAssets(files, { os: 'linux', arch });
+      expect(result.recommended.map((a) => a.arch)).toEqual([arch, arch]);
+    }
+  });
+
+  it('distinguishes unsupported CPU labels from an installer with no CPU label', () => {
+    const otherCpus = ['riscv64', 'ppc64le', 's390x', 'loongarch64', 'armv8', 'arm64v80'];
+    const files = otherCpus.map((arch) => mk('tool-linux-' + arch + '.deb'));
+    files.push(mk('tool-linux.deb'));
+    const result = organizeAssets(files, { os: 'linux', arch: 'x64' });
+    expect(result.recommended.map((a) => a.name)).toEqual(['tool-linux.deb']);
+    expect(result.all).toHaveLength(files.length);
+    for (const name of ['tool-armv7a.apk', 'tool-arm-v7a.apk', 'tool-arm-32.apk']) {
+      expect(classifyAsset(mk(name)).arch).toBe('armv7');
+      expect(organizeAssets([mk(name)], { os: 'android', arch: 'arm64' }).recommended).toEqual([]);
+    }
+  });
+
+  it('LocalSend: prefers the Windows app over its CLI on the same CPU, but keeps both available', () => {
+    const app = mk('LocalSend-1.19.1-windows-arm-64.zip');
+    const cli = mk('LocalSend-CLI-1.19.1-windows-arm-64.exe');
+    const x64 = mk('LocalSend-1.19.1-windows-x86-64.exe');
+    const target = { os: 'windows', arch: 'arm64' } as const;
+    const result = organizeAssets([cli, x64, app], target);
+    expect(result.recommended.map((a) => a.name)).toEqual([app.name, cli.name]);
+    expect(result.groups[0].items[0].name).toBe(app.name);
+    expect(organizeAssets([cli, x64], target).recommended[0].name).toBe(cli.name);
+    expect(organizeAssets([cli], target).recommended[0].name).toBe(cli.name);
+  });
+
+  it('PowerToys: counts only the four installers, keeping symbols and policy templates searchable', () => {
+    const support = ['symbols-x64.zip', 'symbols-arm64.zip', 'GroupPolicyObjectFiles-0.103.3501.0.zip'];
+    const files = [
+      'PowerToysSetup-0.103.3501.0-x64.exe', 'PowerToysSetup-0.103.3501.0-arm64.exe',
+      'PowerToysUserSetup-0.103.3501.0-x64.exe', 'PowerToysUserSetup-0.103.3501.0-arm64.exe',
+      ...support, 'Source code (zip)', 'Source code (tar.gz)',
+    ].map((name) => mk(name));
+    const target = { os: 'windows', arch: 'x64' } as const;
+    const result = organizeAssets(files, target);
+    expect(result).toMatchObject({ installableCount: 4, auxiliaryCount: 3, metaCount: 2 });
+    expect(result.all.filter((a) => a.isAuxiliary).map((a) => a.name)).toEqual(support);
+    expect(organizeAssets([mk('tool-windows-x64-symbols.zip')], target).recommended).toEqual([]);
+    expect(classifyAsset(mk('symbols-editor-windows-x64.exe')).isAuxiliary).toBe(false);
+  });
+
   it('LocalSend: recommends the matching Android APK and keeps other architectures browsable', () => {
     const arm32 = mk('LocalSend-1.19.1-android-arm32v7.apk');
     const arm64 = mk('LocalSend-1.19.1-android-arm64v8.apk');

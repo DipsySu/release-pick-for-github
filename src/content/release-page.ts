@@ -24,6 +24,7 @@ interface ReleaseEntry {
 }
 
 const LONG_NOTES_THRESHOLD_PX = 360;
+const ASSET_FRAGMENT = 'include-fragment[src*="/releases/expanded_assets/"], include-fragment[data-deferred-src*="/releases/expanded_assets/"]';
 
 export class ReleasePageController {
   private entries = new Map<HTMLElement, ReleaseEntry>();
@@ -158,8 +159,8 @@ export class ReleasePageController {
     // Single release page fallback
     const hpcBoxes = Array.from(document.querySelectorAll<HTMLElement>('[data-hpc] .Box'));
     const valid = hpcBoxes.filter((box) => {
-      if (!box.querySelector('.Box-body')) return false;
-      return Boolean(this.findExpandedAssetsUrl(box));
+      if (!box.querySelector(':scope > .Box-body')) return false;
+      return Boolean(box.querySelector(ASSET_FRAGMENT + ', details-toggle, .Box-footer a[href*="/releases/download/"]'));
     });
     if (valid.length > 0) return valid;
 
@@ -167,37 +168,44 @@ export class ReleasePageController {
     const allBoxes = Array.from(document.querySelectorAll<HTMLElement>('.Box'));
     return allBoxes.filter((box) => {
       if (!box.querySelector('.Box-body')) return false;
-      return Boolean(
-        box.querySelector('include-fragment[src*="/releases/expanded_assets/"], include-fragment[data-deferred-src*="/releases/expanded_assets/"]')
-      );
+      return Boolean(box.querySelector(ASSET_FRAGMENT));
     });
   }
 
   private findExpandedAssetsUrl(box: HTMLElement): string | null {
-    const fragment = box.querySelector<HTMLElement>(
-      'include-fragment[src*="/releases/expanded_assets/"], include-fragment[data-deferred-src*="/releases/expanded_assets/"]'
-    );
-    if (fragment) {
-      const src = fragment.getAttribute('src') || fragment.getAttribute('data-deferred-src');
-      if (src) return src;
+    const { pathname, origin } = window.location;
+    const releases = pathname.match(/^\/[^/]+\/[^/]+\/releases(?=\/|$)/)?.[0];
+    if (!releases) return null;
+    const expandedPrefix = releases + '/expanded_assets/';
+    const tagPrefix = releases + '/tag/';
+
+    // On a single release the URL remains authoritative after GitHub replaces
+    // the native fragment. Its release notes may link to a previous version.
+    if (this.isSingleRelease) {
+      const tag = pathname.slice(tagPrefix.length).replace(/\/$/, '');
+      return tag ? expandedPrefix + tag : null;
     }
 
-    const tagLink = box.querySelector<HTMLAnchorElement>('a[href*="/releases/tag/"]');
-    if (tagLink) {
-      const href = tagLink.getAttribute('href');
-      if (href) {
-        const match = href.match(/^(\/[^/]+\/[^/]+)\/releases\/tag\/(.+?)(?:[?#].*)?$/);
-        if (match) {
-          return `${match[1]}/releases/expanded_assets/${match[2]}`;
+    const fragment = box.querySelector<HTMLElement>(ASSET_FRAGMENT);
+    const src = fragment?.getAttribute('src') || fragment?.getAttribute('data-deferred-src');
+    if (src && !fragment?.closest('.markdown-body')) {
+      try {
+        const url = new URL(src, origin);
+        if (url.origin === origin && url.pathname.startsWith(expandedPrefix) && url.pathname.length > expandedPrefix.length) {
+          return url.pathname + url.search;
         }
+      } catch {
+        // The header below may still provide a usable tag.
       }
     }
 
-    const locMatch = window.location.pathname.match(/^(\/[^/]+\/[^/]+)\/releases\/tag\/(.+?)\/?$/);
-    if (locMatch) {
-      return `${locMatch[1]}/releases/expanded_assets/${locMatch[2]}`;
+    // Only use this repository's header links, never links in the changelog.
+    for (const link of box.querySelectorAll<HTMLAnchorElement>('.Box-body a[href*="/releases/tag/"]')) {
+      if (link.closest('.markdown-body, .grp-panel-host') || link.origin !== origin) continue;
+      if (!link.pathname.startsWith(tagPrefix)) continue;
+      const tag = link.pathname.slice(tagPrefix.length).replace(/\/$/, '');
+      if (tag) return expandedPrefix + tag;
     }
-
     return null;
   }
 

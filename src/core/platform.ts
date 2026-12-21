@@ -1,5 +1,23 @@
 import type { Arch, OS, PlatformInfo, Settings } from '../types';
 
+export const PLATFORM_ARCHITECTURES = {
+  macos: ['arm64', 'x64'],
+  windows: ['x64', 'arm64', 'x86'],
+  linux: ['x64', 'arm64', 'armv7', 'x86'],
+  android: ['arm64', 'armv7', 'x64', 'x86'],
+  ios: ['arm64'],
+} as const satisfies Record<Exclude<OS, 'other'>, readonly Arch[]>;
+
+export type SupportedOS = keyof typeof PLATFORM_ARCHITECTURES;
+
+export function getSupportedArchitectures(os: OS): readonly Arch[] {
+  return os === 'other' ? [] : PLATFORM_ARCHITECTURES[os];
+}
+
+export function normalizeArchitectureOverride(os: OS, arch: Arch | 'auto'): Arch | 'auto' {
+  return arch !== 'auto' && getSupportedArchitectures(os).includes(arch) ? arch : 'auto';
+}
+
 interface NavigatorUAData {
   platform?: string;
   getHighEntropyValues?(hints: string[]): Promise<{
@@ -139,8 +157,9 @@ export async function detectUserPlatform(): Promise<PlatformInfo> {
 export function resolveTargetPlatform(detected: PlatformInfo, settings: Settings): PlatformInfo {
   const os: OS = settings.osOverride === 'auto' ? detected.os : settings.osOverride;
   let arch: Arch;
-  if (settings.archOverride !== 'auto') {
-    arch = settings.archOverride;
+  const archOverride = normalizeArchitectureOverride(os, settings.archOverride);
+  if (archOverride !== 'auto') {
+    arch = archOverride;
   } else if (settings.osOverride !== 'auto' && settings.osOverride !== detected.os) {
     // Switching OS manually without specifying arch: do not leak host arch into another OS
     // unless it's clearly compatible; neutral 'unknown' shows all common installers fairly.
