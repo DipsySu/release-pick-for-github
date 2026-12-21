@@ -43,7 +43,7 @@
 
 在扩展弹窗中设置平时使用的系统和架构。如果总是给 Linux 服务器下载 [frp](https://github.com/fatedier/frp/releases)，在工具栏选 **Linux · x64**，重新打开平台菜单，点击「在此仓库固定当前平台」。这个仓库的发布页和首页快速下载都会使用 Linux。临时切换后，可恢复已固定的平台，也可以取消固定，回到全局默认值。
 
-在公开仓库中，展开「浏览文件」就可以给其他设备下载，无需切换主推荐平台。
+在公开仓库中，匹配的推荐下载旁也会直接提供这些操作；不切换主推荐平台时，展开「浏览文件」同样可以给其他设备下载。
 
 - **Android APK** — 点击文件旁的二维码图标，手机扫码即可打开 GitHub 下载直链。二维码在本机生成，也可以直接复制链接。
 - **Linux** — 点击文件旁的终端图标，复制适用于 Linux 或 WSL 的 `curl` 命令。若 GitHub 提供有效的行内 SHA-256 摘要，命令会在下载成功后用 `sha256sum` 校验文件。请先查看命令，确认当前目录没有同名文件再运行。扩展只复制命令，不会执行。
@@ -92,9 +92,9 @@ npm test
 npm run build
 ```
 
-按上面的安装步骤加载生成的 `dist/` 目录。使用 Python 3 在本地运行 `python3 scripts/package-extension.py v0.2.0 github-release-pick-chrome.zip` 可生成同样的 ZIP。标签要与 npm 包和扩展清单中的版本一致。
+按上面的安装步骤加载生成的 `dist/` 目录。使用 Python 3 在本地运行 `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip` 可生成同样的 ZIP。标签要与 npm 包和扩展清单中的版本一致。
 
-推送形如 `v0.2.0` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
+推送形如 `v0.2.1` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
 
 本文截图均来自桌面版 Chrome 加载解压后扩展的实测。还可以用 [PowerToys](https://github.com/microsoft/PowerToys/releases) 试折叠长日志，用 [Alacritty](https://github.com/alacritty/alacritty/releases) 试复制摘要，用 [scrcpy](https://github.com/Genymobile/scrcpy/releases) 检查不同架构的文件匹配。
 

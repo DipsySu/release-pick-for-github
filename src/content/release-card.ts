@@ -51,7 +51,11 @@ function verification(asset: ClassifiedAsset, m: Messages): HTMLElement | null {
   return link;
 }
 
-function renderRecommendedSection({ organized, target, channel = 'stable' }: ReleaseCardOptions, m: Messages) {
+function renderRecommendedSection(
+  { organized, target, channel = 'stable' }: ReleaseCardOptions,
+  m: Messages,
+  repo: string | null,
+) {
   const [best, ...alternatives] = organized.recommended;
   const preview = channel !== 'stable';
   const section = el('div', 'grp-recommended');
@@ -69,6 +73,7 @@ function renderRecommendedSection({ organized, target, channel = 'stable' }: Rel
 
     const verify = verification(best, m);
     if (verify) controls.append(verify);
+    if (repo) appendDeviceAction(controls, best, repo, m);
     const primary = el('div', 'grp-primary-action');
     const download = fileLink(best, 'grp-download');
     const platform = [getOsLabel(target.os, m), getArchLabel(best.arch, undefined, m)].filter(Boolean).join(' ');
@@ -222,7 +227,7 @@ export function renderReleasePanel(options: ReleaseCardOptions): HTMLElement {
   browser.append(tabs, list, status);
   expand(browserState.expanded ?? !organized.recommended.length);
   if (organized.installableCount || options.channel === 'prerelease' || options.channel === 'nightly') {
-    panel.append(renderRecommendedSection(options, m));
+    panel.append(renderRecommendedSection(options, m, repo));
   }
   const copyStatus = el('span', 'grp-sr-only grp-copy-status');
   copyStatus.setAttribute('role', 'status');

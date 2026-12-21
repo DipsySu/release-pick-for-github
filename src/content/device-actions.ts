@@ -2,7 +2,7 @@ import { renderSVG } from 'uqr';
 import type { ClassifiedAsset } from '../types';
 import type { Messages } from '../core/i18n';
 import { repositoryKey } from '../core/repo-platform';
-import { createDownloadCommand, sha256Hex } from '../core/download-command';
+import { createDownloadCommand, hasUnsafeControlCharacter, isSafeFilename, sha256Hex } from '../core/download-command';
 import { copyButton } from './copy-button';
 import { el } from './dom';
 import { ICONS } from './icons';
@@ -24,7 +24,7 @@ function downloadUrl(asset: ClassifiedAsset, repo: string): string | null {
     const path = url.pathname.match(/^\/([^/]+\/[^/]+)\/releases\/download\/.+\/([^/]+)$/);
     if (url.origin !== 'https://github.com' || url.username || url.password || url.search || url.hash
         || !path || path[1].toLowerCase() !== repo || decodeURIComponent(path[2]) !== asset.name
-        || /[\\/\x00-\x1f\x7f]/.test(asset.name)) return null;
+        || !isSafeFilename(asset.name) || hasUnsafeControlCharacter(url.href)) return null;
     return url.href;
   } catch {
     return null;

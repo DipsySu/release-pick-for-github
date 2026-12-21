@@ -42,6 +42,9 @@ describe('createDownloadCommand', () => {
     expect(createDownloadCommand(URL, 'folder/app.tar.gz')).toBeNull();
     expect(createDownloadCommand(URL, 'app\\name.tar.gz')).toBeNull();
     expect(createDownloadCommand(URL, 'app\nname.tar.gz')).toBeNull();
+    expect(createDownloadCommand(URL, 'app-\u202egz.rat.sh')).toBeNull();
+    expect(createDownloadCommand(URL, 'app-\u009b31m.tar.gz')).toBeNull();
     expect(createDownloadCommand(URL + '\n&& whoami', 'app.tar.gz')).toBeNull();
+    expect(createDownloadCommand(URL + '\u2066', 'app.tar.gz')).toBeNull();
   });
 });

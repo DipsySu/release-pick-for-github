@@ -14,6 +14,19 @@ export type PlatformHandler = (action: PlatformAction) => Promise<void>;
 
 const PREFIX = 'platform:';
 
+function isBaselineChoice(
+  choice: PlatformInfo | 'auto' | undefined,
+  pinned: PlatformInfo | undefined,
+  fallback: PlatformInfo,
+  globalAutomatic: boolean,
+): boolean {
+  if (!choice) return false;
+  if (pinned) return choice !== 'auto' && choice.os === pinned.os && choice.arch === pinned.arch;
+  return choice === 'auto'
+    ? globalAutomatic
+    : !globalAutomatic && choice.os === fallback.os && choice.arch === fallback.arch;
+}
+
 export function repositoryKey(path: string): string {
   return path.match(/^\/([a-z0-9_-]+\/[a-z0-9_.-]+)(?:\/|$)/i)?.[1].toLowerCase() ?? '';
 }
@@ -64,10 +77,14 @@ export class RepoPlatform {
   resolve(detected: PlatformInfo, settings: Settings): PlatformState {
     const pinned = this.pins.get(this.repo);
     const fallback = resolveTargetPlatform(detected, settings);
+    const globalAutomatic = settings.osOverride === 'auto'
+      && normalizeArchitectureOverride(fallback.os, settings.archOverride) === 'auto';
+    if (isBaselineChoice(this.temporary, pinned, fallback, globalAutomatic)) {
+      this.temporary = undefined;
+    }
     const target = this.temporary === 'auto' ? detected : this.temporary ?? pinned ?? fallback;
     const source = this.temporary ? 'temporary' : pinned ? 'pinned' : 'global';
-    const automatic = this.temporary === 'auto' || (source === 'global' && settings.osOverride === 'auto'
-      && normalizeArchitectureOverride(target.os, settings.archOverride) === 'auto');
+    const automatic = this.temporary === 'auto' || (source === 'global' && globalAutomatic);
     return { repo: this.repo, source, target, pinned, automatic };
   }
 

@@ -43,7 +43,7 @@ Release Pick infers compatibility from filenames and formats. Check the filename
 
 Set your usual OS and architecture in the extension popup. To always get Linux builds for [frp](https://github.com/fatedier/frp/releases), choose **Linux · x64** in the toolbar, reopen the menu and choose **Pin this platform for this repository**. The pin applies to Releases and the sidebar. You can try another platform temporarily, return to the pin or unpin it to use your default again.
 
-On public repositories, open **Browse files** to send a download to another device without changing your preferred platform.
+On public repositories, these actions appear on matching recommended downloads, or inside **Browse files** without changing your preferred platform.
 
 - **Android APK** — Click the QR icon next to the file and scan it on your phone. The extension generates the code locally using the direct GitHub link. You can also copy the link.
 - **Linux** — Click the terminal icon to copy a `curl` command for Linux or WSL. With a valid inline SHA-256 digest, the command also checks the downloaded file using `sha256sum`. Review it before running it in a directory without a file of the same name. The extension never executes commands.
@@ -92,9 +92,9 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To build the same ZIP locally with Python 3, run `python3 scripts/package-extension.py v0.2.0 github-release-pick-chrome.zip`. The tag must match the package and extension versions.
+Load the resulting `dist/` folder using the installation steps above. To build the same ZIP locally with Python 3, run `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip`. The tag must match the package and extension versions.
 
-Pushing a stable version tag such as `v0.2.0` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
+Pushing a stable version tag such as `v0.2.1` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 
 The screenshots above were captured in desktop Chrome with the unpacked extension. Other useful test cases include [PowerToys](https://github.com/microsoft/PowerToys/releases) for long notes, [Alacritty](https://github.com/alacritty/alacritty/releases) for digest copying, and [scrcpy](https://github.com/Genymobile/scrcpy/releases) for architecture naming.
 

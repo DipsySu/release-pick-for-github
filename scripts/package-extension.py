@@ -6,6 +6,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
+FIXED_ZIP_TIME = (2020, 1, 1, 0, 0, 0)
+
+
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -32,7 +35,7 @@ def package(tag, output):
     # Stable entry order, timestamps and permissions across clean checkouts.
     with ZipFile(output, "w") as archive:
         for name in sorted(files):
-            entry = ZipInfo(name)
+            entry = ZipInfo(name, date_time=FIXED_ZIP_TIME)
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, (dist / name).read_bytes(), ZIP_DEFLATED, compresslevel=9)
 

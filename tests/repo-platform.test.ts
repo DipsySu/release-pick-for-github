@@ -51,6 +51,31 @@ describe('repository platform choice', () => {
     expect(session.resolve(mac, DEFAULT_SETTINGS).target).toEqual(mac);
   });
 
+  it('clears redundant temporary state when re-selecting the active global, automatic or pinned baseline', async () => {
+    const session = new RepoPlatform();
+    session.visit('/org/repo/releases');
+
+    // Global is Auto: switching temporarily to Windows then choosing Auto returns cleanly to global.
+    await session.apply(win, session.resolve(mac, DEFAULT_SETTINGS));
+    expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'temporary', target: win });
+    await session.apply('auto', session.resolve(mac, DEFAULT_SETTINGS));
+    expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'global', target: mac, automatic: true });
+
+    // Global has an explicit override: re-selecting that exact OS+arch returns to global.
+    await session.apply(linux, session.resolve(mac, settings));
+    expect(session.resolve(mac, settings)).toMatchObject({ source: 'temporary', target: linux });
+    await session.apply(win, session.resolve(mac, settings));
+    expect(session.resolve(mac, settings)).toMatchObject({ source: 'global', target: win, automatic: false });
+
+    // Pinned repository: re-selecting the pinned OS+arch after a temporary visit returns to pinned.
+    await session.apply(linux, session.resolve(mac, DEFAULT_SETTINGS));
+    await session.apply('pin', session.resolve(mac, DEFAULT_SETTINGS));
+    await session.apply(win, session.resolve(mac, DEFAULT_SETTINGS));
+    expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'temporary', target: win, pinned: linux });
+    await session.apply(linux, session.resolve(mac, DEFAULT_SETTINGS));
+    expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'pinned', target: linux, pinned: linux });
+  });
+
   it('reads pins before first render, ignores malformed records and tracks changes from other tabs', async () => {
     const session = new RepoPlatform();
     local.get.mockResolvedValue({ 'platform:org/app': win, 'platform:org/bad': { os: 'macos', arch: 'armv7' },

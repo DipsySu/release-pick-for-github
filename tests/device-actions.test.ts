@@ -90,8 +90,34 @@ describe('cross-device actions', () => {
       file('three.apk', base + 'three.apk?signature=abc'),
       file('four.apk', base + 'other.apk'),
       file('five.apk', base + '%GG.apk'),
+      file('six-\u202ekpa.apk'),
+      file('seven-\u009b.apk'),
     ]).querySelector('.grp-qr')).toBeNull();
     history.replaceState({}, '', '/someone/app/releases');
     expect(panel([file('linux.deb', '/someone/app/releases/download/v1/linux.deb')]).querySelector('.grp-curl')).toBeNull();
+  });
+
+  it('exposes curl or QR directly on the recommended hero card when Linux or Android is targeted', () => {
+    const linuxTarget = { os: 'linux', arch: 'arm64' } as const;
+    const linuxPanel = renderReleasePanel({
+      organized: organizeAssets([linux, apk], linuxTarget),
+      target: linuxTarget,
+      browserState: { activeTab: 'linux', expanded: false },
+      messages: getMessages('zh-CN'),
+    });
+    expect(linuxPanel.querySelector<HTMLElement>('.grp-browser')?.hidden).toBe(true);
+    expect(linuxPanel.querySelector('.grp-recommended .grp-curl')).not.toBeNull();
+    expect(linuxPanel.querySelector('.grp-recommended .grp-qr')).toBeNull();
+
+    const androidTarget = { os: 'android', arch: 'arm64' } as const;
+    const androidPanel = renderReleasePanel({
+      organized: organizeAssets([linux, apk], androidTarget),
+      target: androidTarget,
+      browserState: { activeTab: 'android', expanded: false },
+      messages: getMessages('zh-CN'),
+    });
+    expect(androidPanel.querySelector<HTMLElement>('.grp-browser')?.hidden).toBe(true);
+    expect(androidPanel.querySelector('.grp-recommended .grp-qr')).not.toBeNull();
+    expect(androidPanel.querySelector('.grp-recommended .grp-curl')).toBeNull();
   });
 });

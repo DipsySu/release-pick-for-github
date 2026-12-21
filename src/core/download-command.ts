@@ -1,7 +1,9 @@
 const SHA256_RE = /^(?:sha256:)?([a-f0-9]{64})$/i;
+// Block ASCII C0/DEL, C1 controls and Unicode bidirectional overrides that can spoof terminal previews.
+const UNSAFE_CHARS_RE = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
 
-function hasControlCharacter(value: string): boolean {
-  return /[\u0000-\u001f\u007f]/.test(value);
+export function hasUnsafeControlCharacter(value: string): boolean {
+  return UNSAFE_CHARS_RE.test(value);
 }
 
 function shellQuote(value: string): string {
@@ -15,7 +17,7 @@ export function sha256Hex(digest?: string): string | null {
 }
 
 function isGitHubReleaseDownload(url: string): boolean {
-  if (hasControlCharacter(url)) return false;
+  if (hasUnsafeControlCharacter(url)) return false;
   try {
     const parsed = new URL(url);
     return parsed.protocol === 'https:'
@@ -28,12 +30,12 @@ function isGitHubReleaseDownload(url: string): boolean {
   }
 }
 
-function isSafeFilename(name: string): boolean {
+export function isSafeFilename(name: string): boolean {
   return name !== ''
     && name !== '-'
     && name !== '.'
     && name !== '..'
-    && !hasControlCharacter(name)
+    && !hasUnsafeControlCharacter(name)
     && !/[\\/]/.test(name);
 }
 
