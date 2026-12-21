@@ -1,12 +1,19 @@
 import type { PlatformInfo, Settings } from '../types';
 import { PLATFORM_ARCHITECTURES, getSupportedArchitectures, normalizeArchitectureOverride, resolveTargetPlatform } from './platform';
 
+export interface PlatformBaseline {
+  target: PlatformInfo;
+  automatic: boolean;
+}
+
 export interface PlatformState {
   repo: string;
   target: PlatformInfo;
   source: 'global' | 'pinned' | 'temporary';
   pinned?: PlatformInfo;
   automatic?: boolean;
+  /** What this repository shows without a temporary choice: its pin, else the global default. */
+  baseline?: PlatformBaseline;
 }
 
 export type PlatformAction = PlatformInfo | 'auto' | 'pin' | 'reset';
@@ -14,17 +21,12 @@ export type PlatformHandler = (action: PlatformAction) => Promise<void>;
 
 const PREFIX = 'platform:';
 
-function isBaselineChoice(
-  choice: PlatformInfo | 'auto' | undefined,
-  pinned: PlatformInfo | undefined,
-  fallback: PlatformInfo,
-  globalAutomatic: boolean,
-): boolean {
-  if (!choice) return false;
-  if (pinned) return choice !== 'auto' && choice.os === pinned.os && choice.arch === pinned.arch;
-  return choice === 'auto'
-    ? globalAutomatic
-    : !globalAutomatic && choice.os === fallback.os && choice.arch === fallback.arch;
+// Decided once, when the user picks. Later default or pin changes never
+// discard a temporary choice, so it lasts until a reload or another repository.
+function matchesBaseline(choice: PlatformInfo | 'auto', baseline?: PlatformBaseline): boolean {
+  if (!baseline) return false;
+  if (choice === 'auto') return baseline.automatic;
+  return !baseline.automatic && choice.os === baseline.target.os && choice.arch === baseline.target.arch;
 }
 
 export function repositoryKey(path: string): string {
@@ -77,15 +79,17 @@ export class RepoPlatform {
   resolve(detected: PlatformInfo, settings: Settings): PlatformState {
     const pinned = this.pins.get(this.repo);
     const fallback = resolveTargetPlatform(detected, settings);
-    const globalAutomatic = settings.osOverride === 'auto'
-      && normalizeArchitectureOverride(fallback.os, settings.archOverride) === 'auto';
-    if (isBaselineChoice(this.temporary, pinned, fallback, globalAutomatic)) {
-      this.temporary = undefined;
-    }
-    const target = this.temporary === 'auto' ? detected : this.temporary ?? pinned ?? fallback;
+    const baseline: PlatformBaseline = pinned
+      ? { target: pinned, automatic: false }
+      : {
+        target: fallback,
+        automatic: settings.osOverride === 'auto'
+          && normalizeArchitectureOverride(fallback.os, settings.archOverride) === 'auto',
+      };
+    const target = this.temporary === 'auto' ? detected : this.temporary ?? baseline.target;
     const source = this.temporary ? 'temporary' : pinned ? 'pinned' : 'global';
-    const automatic = this.temporary === 'auto' || (source === 'global' && globalAutomatic);
-    return { repo: this.repo, source, target, pinned, automatic };
+    const automatic = this.temporary === 'auto' || (!this.temporary && baseline.automatic);
+    return { repo: this.repo, source, target, pinned, automatic, baseline };
   }
 
   async apply(action: PlatformAction, state: PlatformState): Promise<void> {
@@ -103,7 +107,7 @@ export class RepoPlatform {
       this.pins.set(repo, target);
       if (repo === this.repo && previous === this.temporary) this.temporary = undefined;
     } else {
-      this.temporary = action;
+      this.temporary = matchesBaseline(action, state.baseline) ? undefined : action;
     }
   }
 }

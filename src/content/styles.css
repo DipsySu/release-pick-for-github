@@ -178,6 +178,7 @@
   overflow: hidden;
 }
 .grp-recommended {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -228,6 +229,7 @@
 .grp-panel .grp-copied { color: var(--fgColor-success, #1a7f37); }
 .grp-panel .grp-copy-failed { color: var(--fgColor-danger, #cf222e); }
 .grp-copy-icon { display: inline-flex; }
+.grp-copy-label { text-align: center; }
 
 /* File browser */
 .grp-panel-head, .grp-panel-title, .grp-panel .grp-browse {
@@ -539,7 +541,24 @@
 .grp-qr-menu .grp-icon-btn { width: 100%; justify-content: center; }
 @container grpfiles (max-width: 365px) {
   .grp-asset-right { gap: 5px; }
-  :is(.grp-asset-right, .grp-rec-controls):has(:is(.grp-qr, .grp-curl)) > .grp-icon-btn .grp-copy-label { display: none; }
+  .grp-asset-right:has(:is(.grp-qr, .grp-curl)) > .grp-icon-btn .grp-copy-label { display: none; }
+}
+/* Keep the recommended download on one row with its device action. The row
+   never wraps, so fitting it never changes the card's height: release-card.ts
+   lets it wrap only while measuring, and marks it compact when the labels
+   would wrap. If the icons alone leave too little room, the download label is
+   shortened. The card's curl result shows as an icon only. */
+.grp-rec-sizer { position: absolute; inset: 0 0 auto; height: 0; visibility: hidden; pointer-events: none; }
+.grp-rec-controls.grp-fit { flex-wrap: nowrap; }
+.grp-rec-controls.grp-fit.grp-measuring { flex-wrap: wrap; }
+.grp-rec-controls.grp-fit > .grp-primary-action,
+.grp-rec-controls.grp-fit .grp-download { min-width: 0; }
+.grp-rec-controls.grp-fit .grp-download > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grp-rec-controls > .grp-curl .grp-copy-label { display: none; }
+/* Only where the controls have a row of their own. In wider cards they share
+   a row with the file name, whose wrapping would change the card's height. */
+@container grpfiles (max-width: 655px) {
+  .grp-rec-controls.grp-compact > .grp-icon-btn > span:not(.grp-copy-icon) { display: none; }
 }
 .grp-menu[popover].grp-centered:is(.grp-qr-menu, .grp-platform-menu) {
   inset-block: 0; margin-block: auto; height: fit-content;

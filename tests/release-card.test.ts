@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderReleasePanel } from '../src/content/release-card';
 import { organizeAssets } from '../src/core/classifier';
 import { getMessages } from '../src/core/i18n';
+import { ICONS } from '../src/content/icons';
 
 const target = { os: 'windows', arch: 'x64' } as const;
 const files = ['tool-windows-64.zip', 'tool-windows-64-desktop.zip', 'tool-windows-64-update.zip',
@@ -50,7 +51,7 @@ describe('download action and file browser', () => {
     expect(panel.querySelector('.grp-empty code')).toBeNull();
   });
 
-  it('shows localized copy feedback, retries after denial and restores the original tooltip', async () => {
+  it('shows localized copy feedback without narrowing the button, retries after denial and restores the original tooltip', async () => {
     vi.useFakeTimers();
     const writeText = vi.fn().mockRejectedValueOnce(new Error('Denied')).mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
@@ -60,9 +61,17 @@ describe('download action and file browser', () => {
       });
       const copy = panel.querySelector<HTMLButtonElement>('.grp-rec-controls .grp-icon-btn')!;
       expect(copy.getAttribute('aria-label')).toBe('复制 tool-windows-64.zip 的 SHA-256 校验值');
+      const icon = () => copy.querySelector('.grp-copy-icon')!.innerHTML;
+      const markup = (svg: string) => Object.assign(document.createElement('span'), { innerHTML: svg }).innerHTML;
+      // Each result keeps the label at least as wide as the text it replaces.
+      const label = copy.querySelector<HTMLElement>('.grp-copy-label')!;
+      const widths: Record<string, number> = { SHA256: 44.5, 复制失败: 52.25, 已复制: 40 };
+      label.getBoundingClientRect = () => ({ width: widths[label.textContent!] }) as DOMRect;
       copy.click();
       await vi.advanceTimersByTimeAsync(0);
       expect(copy.textContent).toBe('复制失败');
+      expect(label.style.minWidth).toBe('44.5px');
+      expect(icon()).toBe(markup(ICONS.alert));
       expect(panel.querySelector('.grp-copy-status')?.textContent).toBe('复制失败');
       copy.click();
       copy.click();
@@ -70,9 +79,13 @@ describe('download action and file browser', () => {
       expect(writeText).toHaveBeenCalledTimes(2);
       expect(writeText).toHaveBeenCalledWith('sha256:1234');
       expect(copy.textContent).toBe('已复制');
+      expect(label.style.minWidth).toBe('52.25px');
+      expect(icon()).toBe(markup(ICONS.check));
       expect(copy.classList.contains('grp-copy-failed')).toBe(false);
       await vi.advanceTimersByTimeAsync(1600);
       expect(copy.textContent).toBe('SHA256');
+      expect(label.style.minWidth).toBe('');
+      expect(icon()).toBe(markup(ICONS.copy));
       expect(copy.title).toBe('复制校验值：sha256:1234');
       expect(panel.querySelector('.grp-copy-status')?.textContent).toBe('');
     } finally {

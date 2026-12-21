@@ -51,6 +51,33 @@ function verification(asset: ClassifiedAsset, m: Messages): HTMLElement | null {
   return link;
 }
 
+// Hide the text of the card's secondary buttons only when the download would
+// otherwise wrap below them. Measuring holds for every language, label and font.
+function fitControls(row: HTMLElement) {
+  // The row is allowed to wrap only while it is measured, and is one line again
+  // before this task ends. The card's height never changes, so GitHub's own
+  // ResizeObservers on the page never see a resize caused by this callback.
+  row.classList.remove('grp-compact');
+  row.classList.add('grp-measuring');
+  const items = row.querySelectorAll<HTMLElement>(':scope > :is(.grp-icon-btn, .grp-primary-action)');
+  const wrapped = row.offsetHeight > Math.max(0, ...Array.from(items, (item) => item.offsetHeight)) + 1;
+  row.classList.remove('grp-measuring');
+  row.classList.toggle('grp-compact', wrapped);
+}
+
+function keepControlsOnOneRow(section: HTMLElement, controls: HTMLElement) {
+  if (typeof ResizeObserver !== 'function') return;
+  controls.classList.add('grp-fit');
+  // This out-of-flow sizer changes only with the card's width. A card that is
+  // removed and inserted again resizes it too, so the observer can stay.
+  const sizer = el('span', 'grp-rec-sizer');
+  sizer.setAttribute('aria-hidden', 'true');
+  section.append(sizer);
+  new ResizeObserver(() => {
+    if (sizer.isConnected) fitControls(controls);
+  }).observe(sizer);
+}
+
 function renderRecommendedSection(
   { organized, target, channel = 'stable' }: ReleaseCardOptions,
   m: Messages,
@@ -118,6 +145,7 @@ function renderRecommendedSection(
   icon.innerHTML = getOsIcon(target.os);
   section.append(icon, info);
   if (best) section.append(controls);
+  if (controls.querySelector(':scope > :is(.grp-curl, .grp-qr)')) keepControlsOnOneRow(section, controls);
   return section;
 }
 

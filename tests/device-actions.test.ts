@@ -97,6 +97,78 @@ describe('cross-device actions', () => {
     expect(panel([file('linux.deb', '/someone/app/releases/download/v1/linux.deb')]).querySelector('.grp-curl')).toBeNull();
   });
 
+  it('keeps the card controls on one row and hides their text only while the download would wrap', async () => {
+    const observers: { fit: ResizeObserverCallback; targets: Element[] }[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      private record: { fit: ResizeObserverCallback; targets: Element[] };
+      constructor(fit: ResizeObserverCallback) {
+        this.record = { fit, targets: [] };
+        observers.push(this.record);
+      }
+      observe(target: Element) { this.record.targets.push(target); }
+      unobserve() {}
+      disconnect() {}
+    });
+    const digest = 'sha256:' + 'a'.repeat(64);
+    const card = (items: AssetItem[], os: 'linux' | 'android') => {
+      const pick = { os, arch: 'arm64' } as const;
+      const element = renderReleasePanel({
+        organized: organizeAssets(items, pick), target: pick,
+        browserState: { activeTab: os, expanded: false }, messages: getMessages('en'),
+      });
+      document.body.append(element);
+      return element.querySelector<HTMLElement>('.grp-rec-controls')!;
+    };
+    const rows = [card([{ ...linux, digest }, apk], 'linux'), card([{ ...apk, digest }, linux], 'android')];
+    expect(observers.map(({ targets }) => targets))
+      .toEqual(rows.map((row) => [row.parentElement!.querySelector(':scope > .grp-rec-sizer')]));
+
+    // Emulate the card's width. A row can wrap only while measured with every
+    // label shown: a second line makes it 38px tall, more than one rounding
+    // pixel over its 36px items, while a row that fits may still be 37px.
+    let narrow = true;
+    let reads = 0;
+    for (const row of rows) {
+      Object.defineProperty(row, 'offsetHeight', {
+        configurable: true,
+        get: () => {
+          reads++;
+          if (!row.classList.contains('grp-measuring') || row.classList.contains('grp-compact')) return 36;
+          // A failed copy's label is wider than the one it replaces.
+          return narrow || row.querySelector(':scope > .grp-copy-failed') ? 38 : 37;
+        },
+      });
+      row.querySelectorAll(':scope > :is(.grp-icon-btn, .grp-primary-action)')
+        .forEach((item) => Object.defineProperty(item, 'offsetHeight', { configurable: true, value: 36 }));
+    }
+    const resize = () => observers.forEach(({ fit }) => fit([], {} as ResizeObserver));
+    const state = () => rows.map((row) => [...row.classList].filter((name) => name !== 'grp-rec-controls').sort().join(' '));
+
+    resize();
+    expect(state()).toEqual(['grp-compact grp-fit', 'grp-compact grp-fit']);
+    resize();
+    expect(state()).toEqual(['grp-compact grp-fit', 'grp-compact grp-fit']);
+    narrow = false;
+    resize();
+    expect(state()).toEqual(['grp-fit', 'grp-fit']);
+
+    // Copy feedback never refits the row, even when its text would no longer fit.
+    const measured = reads;
+    writeText.mockRejectedValueOnce(new Error('Denied'));
+    rows[0].querySelector<HTMLButtonElement>(':scope > .grp-icon-btn:not(.grp-curl)')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(rows[0].querySelector(':scope > .grp-copy-failed')).not.toBeNull();
+    expect(state()).toEqual(['grp-fit', 'grp-fit']);
+    expect(reads).toBe(measured);
+
+    // A removed card is left alone, and desktop picks keep their layout.
+    rows[1].closest('.grp-panel')!.remove();
+    narrow = true;
+    resize();
+    expect(state()).toEqual(['grp-compact grp-fit', 'grp-fit']);
+    expect(panel([file('tool.dmg'), linux]).querySelector('.grp-rec-sizer, .grp-fit')).toBeNull();
+  });
+
   it('exposes curl or QR directly on the recommended hero card when Linux or Android is targeted', () => {
     const linuxTarget = { os: 'linux', arch: 'arm64' } as const;
     const linuxPanel = renderReleasePanel({

@@ -42,9 +42,13 @@ export function copyButton(
       // Permission denied: report it on the control, including for keyboard users.
     }
     btn.removeAttribute('aria-busy');
+    // A shorter result must not pull the next button under the pointer, so the
+    // label keeps at least its current width until the reset.
+    label.style.minWidth = `${label.getBoundingClientRect().width}px`;
     btn.classList.toggle('grp-copied', copied);
     btn.classList.toggle('grp-copy-failed', !copied);
-    icon.innerHTML = copied ? ICONS.check : glyph;
+    // A distinct shape, not only color, also on buttons whose text is hidden.
+    icon.innerHTML = copied ? ICONS.check : ICONS.alert;
     label.textContent = copied ? m.copied : m.copyFailed;
     const status = btn.closest('.grp-panel')?.querySelector('.grp-copy-status');
     // A different file can be copied before this button's reset timer fires.
@@ -55,6 +59,7 @@ export function copyButton(
       btn.classList.remove('grp-copied', 'grp-copy-failed');
       icon.innerHTML = glyph;
       label.textContent = text;
+      label.style.minWidth = '';
       announcement.remove();
       btn.title = title;
     }, 1600);

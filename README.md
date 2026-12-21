@@ -31,7 +31,7 @@
 
 | What you want to do | How to do it |
 | --- | --- |
-| Download for another device | Pick an OS and architecture in the toolbar, for example **Windows · x64**. The choice lasts until you reload or leave the repository. Choose **Auto** to use the detected system. |
+| Download for another device | Pick an OS and architecture in the toolbar, for example **Windows · x64**. A temporary choice, marked **This visit**, lasts until you reload or leave the repository. Choose **Auto** to use the detected system. |
 | Compare builds | The arrow beside the download button shows up to two alternatives. When the desktop app and CLI both match, the desktop app takes priority. |
 | Avoid preview builds | Nightly and pre-release cards use a distinct button and link to the **Latest stable release**. |
 | Find a file | With five or more files, search by filename or enter a full group name such as `Linux`. Press <kbd>Esc</kbd> to clear the query and restore the previous tab. |
@@ -43,7 +43,7 @@ Release Pick infers compatibility from filenames and formats. Check the filename
 
 Set your usual OS and architecture in the extension popup. To always get Linux builds for [frp](https://github.com/fatedier/frp/releases), choose **Linux · x64** in the toolbar, reopen the menu and choose **Pin this platform for this repository**. The pin applies to Releases and the sidebar. You can try another platform temporarily, return to the pin or unpin it to use your default again.
 
-On public repositories, these actions appear on matching recommended downloads, or inside **Browse files** without changing your preferred platform.
+On public repositories, these actions appear inside **Browse files** without changing your preferred platform. Since v0.2.1, they also appear on matching recommended downloads.
 
 - **Android APK** — Click the QR icon next to the file and scan it on your phone. The extension generates the code locally using the direct GitHub link. You can also copy the link.
 - **Linux** — Click the terminal icon to copy a `curl` command for Linux or WSL. With a valid inline SHA-256 digest, the command also checks the downloaded file using `sha256sum`. Review it before running it in a directory without a file of the same name. The extension never executes commands.
@@ -92,7 +92,7 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To build the same ZIP locally with Python 3, run `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip`. The tag must match the package and extension versions.
+Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip` with Python 3. The tag must match the package and extension versions.
 
 Pushing a stable version tag such as `v0.2.1` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 

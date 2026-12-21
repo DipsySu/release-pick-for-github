@@ -76,6 +76,35 @@ describe('repository platform choice', () => {
     expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'pinned', target: linux, pinned: linux });
   });
 
+  it('keeps a temporary choice when the default or a pin from another tab later matches it', async () => {
+    const linuxX64 = { os: 'linux', arch: 'x64' } as const;
+    const session = new RepoPlatform();
+    session.listen(vi.fn());
+    const changed = addListener.mock.calls[0][0];
+    session.visit('/org/repo/releases');
+
+    // The popup changes the default while this tab shows a temporary choice.
+    await session.apply(linuxX64, session.resolve(mac, DEFAULT_SETTINGS));
+    const linuxDefault = { ...DEFAULT_SETTINGS, osOverride: 'linux', archOverride: 'x64' } as const;
+    expect(session.resolve(mac, linuxDefault)).toMatchObject({ source: 'temporary', target: linuxX64 });
+    const windowsDefault = { ...DEFAULT_SETTINGS, osOverride: 'windows', archOverride: 'x64' } as const;
+    expect(session.resolve(mac, windowsDefault)).toMatchObject({ source: 'temporary', target: linuxX64 });
+    await session.apply('reset', session.resolve(mac, linuxDefault));
+    expect(session.resolve(mac, linuxDefault)).toMatchObject({ source: 'global', target: linuxX64 });
+
+    // Temporary Auto survives a default that becomes Auto.
+    await session.apply('auto', session.resolve(mac, windowsDefault));
+    expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'temporary', target: mac, automatic: true });
+    await session.apply('reset', session.resolve(mac, DEFAULT_SETTINGS));
+
+    // Another tab pins and then unpins the same platform.
+    await session.apply(win, session.resolve(mac, DEFAULT_SETTINGS));
+    changed({ 'platform:org/repo': { newValue: win } }, 'local');
+    expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'temporary', target: win, pinned: win });
+    changed({ 'platform:org/repo': {} }, 'local');
+    expect(session.resolve(mac, DEFAULT_SETTINGS)).toMatchObject({ source: 'temporary', target: win, pinned: undefined });
+  });
+
   it('reads pins before first render, ignores malformed records and tracks changes from other tabs', async () => {
     const session = new RepoPlatform();
     local.get.mockResolvedValue({ 'platform:org/app': win, 'platform:org/bad': { os: 'macos', arch: 'armv7' },
