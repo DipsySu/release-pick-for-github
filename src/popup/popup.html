@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Release Pick</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <img src="./icons/icon32.png" alt="" width="24" height="24" class="brand-icon" />
+          <div>
+            <h1 class="brand-title">GitHub Release Pick</h1>
+            <p class="brand-subtitle" id="detected-platform">Detecting platform…</p>
+          </div>
+        </div>
+        <label class="switch" title="Enable extension">
+          <input type="checkbox" id="enabled-toggle" aria-label="Enable GitHub Release Pick" />
+          <span class="slider"></span>
+        </label>
+      </header>
+
+      <section class="section" id="controls-body">
+        <div class="field">
+          <label class="field-label">Default layout</label>
+          <div class="segmented" role="group" aria-label="Default layout">
+            <button type="button" class="seg-btn" data-layout="top">Top Card</button>
+            <button type="button" class="seg-btn" data-layout="split">Split View</button>
+            <button type="button" class="seg-btn" data-layout="native">Native</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="os-select">Target OS</label>
+            <select id="os-select" class="select">
+              <option value="auto">Auto</option>
+              <option value="macos">macOS</option>
+              <option value="windows">Windows</option>
+              <option value="linux">Linux</option>
+              <option value="android">Android</option>
+              <option value="ios">iOS</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="arch-select">Architecture</label>
+            <select id="arch-select" class="select">
+              <option value="auto">Auto</option>
+              <option value="arm64">arm64</option>
+              <option value="x64">x64</option>
+              <option value="x86">x86</option>
+              <option value="armv7">armv7</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="check-row">
+            <input type="checkbox" id="collapse-toggle" />
+            <div>
+              <span class="check-title">Collapse long release notes</span>
+              <span class="check-desc">Shortens long changelogs on /releases lists</span>
+            </div>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="sidebar-toggle" />
+            <div>
+              <span class="check-title">Repo sidebar quick pick</span>
+              <span class="check-desc">Adds a direct download button on repo home</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="footer-note">Zero API tokens · Private repos supported</span>
+        <span class="save-badge" id="save-badge" aria-live="polite">Saved</span>
+      </footer>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
