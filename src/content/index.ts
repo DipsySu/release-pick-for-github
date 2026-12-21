@@ -1,19 +1,42 @@
 import './styles.css';
-import { detectUserPlatform, resolveTargetPlatform } from '../core/platform';
+import { detectUserPlatform } from '../core/platform';
+import { RepoPlatform, repositoryKey, type PlatformHandler } from '../core/repo-platform';
 import { loadSettings, onSettingsChanged } from '../core/storage';
-import type { PlatformInfo, Settings } from '../types';
 import { ReleasePageController } from './release-page';
 import { RepoSidebarController } from './repo-sidebar';
 
 async function init(): Promise<void> {
-  const [initialSettings, detected] = await Promise.all([loadSettings(), detectUserPlatform()]);
-
-  let settings: Settings = initialSettings;
-  let target: PlatformInfo = resolveTargetPlatform(detected, settings);
+  const platforms = new RepoPlatform();
+  const [initialSettings, detected] = await Promise.all([
+    loadSettings(), detectUserPlatform(), platforms.load().catch(() => undefined),
+  ]);
+  let settings = initialSettings;
   let lastRoute = window.location.pathname + window.location.search;
+  platforms.visit(window.location.pathname);
+  const state = () => platforms.resolve(detected, settings);
+  const refresh = () => {
+    const { target } = state();
+    releaseCtrl.update(settings, detected, target);
+    sidebarCtrl.update(settings, target);
+  };
+  const apply: PlatformHandler = async (action) => {
+    if (state().repo !== repositoryKey(location.pathname)) return;
+    await platforms.apply(action, state());
+    refresh();
+  };
+  const releaseCtrl = new ReleasePageController(settings, detected, state().target, { state, apply });
+  const sidebarCtrl = new RepoSidebarController(settings, state().target);
 
-  const releaseCtrl = new ReleasePageController(settings, detected, target);
-  const sidebarCtrl = new RepoSidebarController(settings, target);
+  // The popup can address the active tab without requesting access to its URL.
+  globalThis.chrome?.runtime?.onMessage?.addListener((message, _sender, respond) => {
+    const current = state();
+    if (!current.repo || current.repo !== repositoryKey(location.pathname)) return;
+    if (message?.type === 'grp:platform') respond(current);
+    if (message?.type === 'grp:reset' && message.repo === current.repo && message.source === current.source) {
+      void apply('reset').then(() => respond(state()), () => respond(state()));
+      return true;
+    }
+  });
 
   const cleanup = () => {
     releaseCtrl.cleanup();
@@ -28,6 +51,10 @@ async function init(): Promise<void> {
     if (route !== lastRoute) {
       lastRoute = route;
       cleanup();
+      if (platforms.visit(pathname)) {
+        refresh();
+        return;
+      }
     }
 
     if (releaseCtrl.isReleasesUrl(pathname)) {
@@ -58,12 +85,11 @@ async function init(): Promise<void> {
   const mo = new MutationObserver(scheduleCheck);
   mo.observe(document.documentElement, { childList: true, subtree: true });
 
+  platforms.listen(refresh);
   // Live settings updates from popup or inline toolbar
   onSettingsChanged((next) => {
     settings = next;
-    target = resolveTargetPlatform(detected, settings);
-    releaseCtrl.update(settings, detected, target);
-    sidebarCtrl.update(settings, target);
+    refresh();
   });
 }
 

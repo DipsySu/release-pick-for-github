@@ -1,3 +1,4 @@
+import type { PlatformHandler, PlatformState } from '../core/repo-platform';
 import type { AssetItem, LayoutMode, PlatformInfo, Settings } from '../types';
 import { organizeAssets } from '../core/classifier';
 import { getMessages, type Messages } from '../core/i18n';
@@ -39,7 +40,10 @@ export class ReleasePageController {
   private detected: PlatformInfo;
   private target: PlatformInfo;
 
-  constructor(settings: Settings, detected: PlatformInfo, target: PlatformInfo) {
+  constructor(
+    settings: Settings, detected: PlatformInfo, target: PlatformInfo,
+    private readonly platform?: { state: () => PlatformState; apply: PlatformHandler },
+  ) {
     this.settings = settings;
     this.messages = getMessages(settings.language);
     this.detected = detected;
@@ -114,7 +118,7 @@ export class ReleasePageController {
     }
 
     if (languageChanged && this.toolbar) {
-      const bar = createToolbar(detected, this.isSingleRelease, messages);
+      const bar = createToolbar(detected, this.isSingleRelease, messages, this.platform?.apply);
       this.toolbar.replaceWith(bar);
       this.toolbar = bar;
     }
@@ -429,13 +433,13 @@ export class ReleasePageController {
 
   private ensureToolbar(firstBox: HTMLElement): void {
     if (this.toolbar?.isConnected) return;
-    const bar = createToolbar(this.detected, this.isSingleRelease, this.messages);
+    const bar = createToolbar(this.detected, this.isSingleRelease, this.messages, this.platform?.apply);
     const anchor = firstBox.closest('section[data-release-anchor]') ?? firstBox;
     anchor.before(bar);
     this.toolbar = bar;
   }
 
   private updateToolbarState(): void {
-    if (this.toolbar) syncToolbar(this.toolbar, this.settings, this.target, this.messages);
+    if (this.toolbar) syncToolbar(this.toolbar, this.settings, this.target, this.messages, this.platform?.state());
   }
 }

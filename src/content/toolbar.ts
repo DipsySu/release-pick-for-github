@@ -1,3 +1,4 @@
+import type { PlatformAction, PlatformHandler, PlatformState } from '../core/repo-platform';
 import type { Arch, LayoutMode, OS, PlatformInfo, Settings } from '../types';
 import { getArchLabel, getOsLabel, normalizeArchitectureOverride, PLATFORM_ARCHITECTURES, type SupportedOS } from '../core/platform';
 import { saveSettings } from '../core/storage';
@@ -22,23 +23,31 @@ function button(className: string, label: string, icon?: string) {
   return btn;
 }
 
-function platformPicker(detected: PlatformInfo, m: Messages) {
+function platformPicker(detected: PlatformInfo, m: Messages, apply?: PlatformHandler) {
   const wrapper = document.createElement('div');
   wrapper.className = 'grp-platform';
   const trigger = button('grp-platform-toggle', '');
   trigger.dataset.grpControl = 'platform';
   const menu = createPopover(trigger, m.targetPlatform, 'left');
   menu.classList.add('grp-platform-menu');
+  const hint = document.createElement('div');
+  hint.className = 'grp-scope-hint';
+  hint.textContent = m.scopeHint;
+  hint.setAttribute('role', 'status');
+  const choose = (action: PlatformAction) => {
+    menu.hidePopover?.();
+    trigger.focus({ preventScroll: true });
+    void apply?.(action).catch(() => {
+      hint.textContent = m.pinFailed;
+      menu.showPopover?.();
+    });
+  };
   function option(os: OS | 'auto', arch: Arch | 'auto', name: string) {
     const btn = button('grp-platform-option', name);
     btn.dataset.os = os;
     btn.dataset.arch = arch;
     btn.setAttribute('aria-label', os === 'auto' ? name : getOsLabel(os, m) + ' ' + name);
-    btn.addEventListener('click', () => {
-      void saveSettings({ osOverride: os, archOverride: arch });
-      menu.hidePopover?.();
-      trigger.focus({ preventScroll: true });
-    });
+    btn.addEventListener('click', () => choose(os === 'auto' || arch === 'auto' ? 'auto' : { os, arch }));
     return btn;
   }
   const auto = option('auto', 'auto', m.autoPlatform(platformName(detected, m)));
@@ -56,11 +65,19 @@ function platformPicker(detected: PlatformInfo, m: Messages) {
     }
     menu.append(line);
   }
+  const pin = button('grp-scope-action grp-pin', m.pinPlatform, ICONS.pin);
+  const reset = button('grp-scope-action grp-reset', m.restoreDefault);
+  pin.addEventListener('click', () => choose('pin'));
+  reset.addEventListener('click', () => choose('reset'));
+  const footer = document.createElement('div');
+  footer.className = 'grp-scope';
+  footer.append(pin, reset, hint);
+  menu.append(footer);
   wrapper.append(trigger, menu);
   return wrapper;
 }
 
-export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m: Messages = getMessages()) {
+export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m: Messages = getMessages(), apply?: PlatformHandler) {
   const bar = document.createElement('div');
   bar.className = 'grp-toolbar';
   bar.dataset.grpRole = 'toolbar';
@@ -100,22 +117,39 @@ export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m:
   const actions = document.createElement('div');
   actions.className = 'grp-toolbar-right';
   actions.append(layouts, settings, menu);
-  bar.append(brand, platformPicker(detected, m), actions);
+  bar.append(brand, platformPicker(detected, m, apply), actions);
   return bar;
 }
 
-export function syncToolbar(bar: HTMLElement, settings: Settings, target: PlatformInfo, m = getMessages(settings.language)) {
+export function syncToolbar(bar: HTMLElement, settings: Settings, target: PlatformInfo, m = getMessages(settings.language), state?: PlatformState) {
   bar.lang = m.lang;
   const trigger = bar.querySelector<HTMLButtonElement>('.grp-platform-toggle')!;
   const label = platformName(target, m);
-  if (trigger.dataset.label !== label) {
-    trigger.dataset.label = label;
-    trigger.setAttribute('aria-label', m.targetPlatformLabel(label));
+  const source = state?.source ?? 'global';
+  const description = source === 'pinned' ? m.pinnedPlatform(label)
+    : source === 'temporary' ? m.temporaryPlatform(label) : m.targetPlatformLabel(label);
+  if (trigger.dataset.label !== description) {
+    trigger.dataset.label = description;
+    trigger.dataset.source = source;
+    trigger.setAttribute('aria-label', description);
+    trigger.title = description;
     trigger.innerHTML = getOsIcon(target.os) + '<span></span>' + ICONS.chevronDown;
     trigger.querySelector('span')!.textContent = label;
+    if (source !== 'global') {
+      const badge = document.createElement('small');
+      if (source === 'pinned') badge.innerHTML = ICONS.pin;
+      else badge.textContent = m.temporary;
+      trigger.insertBefore(badge, trigger.lastElementChild);
+    }
   }
-  const automatic = settings.osOverride === 'auto'
-    && normalizeArchitectureOverride(target.os, settings.archOverride) === 'auto';
+  const pin = bar.querySelector<HTMLButtonElement>('.grp-pin')!;
+  const reset = bar.querySelector<HTMLButtonElement>('.grp-reset')!;
+  pin.hidden = source === 'pinned' || target.os === 'other';
+  reset.hidden = source === 'global';
+  const resetLabel = source === 'pinned' ? m.unpinPlatform : state?.pinned ? m.restorePinned : m.restoreDefault;
+  if (reset.textContent !== resetLabel) reset.textContent = resetLabel;
+  const automatic = state?.automatic ?? (settings.osOverride === 'auto'
+    && normalizeArchitectureOverride(target.os, settings.archOverride) === 'auto');
   for (const btn of bar.querySelectorAll<HTMLButtonElement>('.grp-platform-option')) {
     const selected = automatic
       ? btn.dataset.os === 'auto'

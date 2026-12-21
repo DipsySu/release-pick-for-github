@@ -18,11 +18,17 @@ export function createPopover(trigger: HTMLButtonElement, label: string, align: 
   menu.addEventListener('beforetoggle', (event) => {
     const opening = (event as ToggleEvent).newState === 'open';
     trigger.setAttribute('aria-expanded', String(opening));
-    if (!opening || CSS.supports('top: anchor(bottom)')) return;
+    if (!opening) return;
     const rect = trigger.getBoundingClientRect();
+    // Neither flip direction fits on a short display. Keep the controls reachable.
+    const room = Math.max(rect.top, window.innerHeight - rect.bottom);
+    menu.classList.toggle('grp-centered', room < (menu.classList.contains('grp-platform-menu') ? 450 : 390));
+    if (CSS.supports('top: anchor(bottom)')) return;
     menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 328)) + 'px';
-    menu.style.top = rect.bottom + 5 + 'px';
-    menu.style.maxHeight = Math.max(100, window.innerHeight - rect.bottom - 16) + 'px';
+    const below = window.innerHeight - rect.bottom >= rect.top;
+    menu.style.top = below ? rect.bottom + 5 + 'px' : 'auto';
+    menu.style.bottom = below ? 'auto' : window.innerHeight - rect.top + 5 + 'px';
+    menu.style.maxHeight = Math.max(100, room - 16) + 'px';
   });
   return menu;
 }

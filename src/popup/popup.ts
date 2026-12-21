@@ -5,8 +5,47 @@ import {
   normalizeArchitectureOverride,
 } from '../core/platform';
 import { getMessages, type Messages } from '../core/i18n';
+import type { PlatformState } from '../core/repo-platform';
 import { loadSettings, saveSettings } from '../core/storage';
 import type { Arch, Language, LayoutMode, OS, Settings } from '../types';
+
+function isPlatformState(value: unknown): value is PlatformState {
+  if (!value || typeof value !== 'object') return false;
+  const state = value as Partial<PlatformState>;
+  return typeof state.repo === 'string'
+    && (state.source === 'temporary' || state.source === 'pinned' || state.source === 'global')
+    && !!state.target && typeof state.target.os === 'string' && typeof state.target.arch === 'string';
+}
+
+function activeTabId(): Promise<number | null> {
+  const tabs = globalThis.chrome?.tabs;
+  if (!tabs) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      tabs.query({ active: true, currentWindow: true }, (items) => {
+        if (chrome.runtime.lastError) return resolve(null);
+        resolve(items[0]?.id ?? null);
+      });
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function sendPlatformMessage(tabId: number, message: object): Promise<PlatformState | null> {
+  const tabs = globalThis.chrome?.tabs;
+  if (!tabs) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      tabs.sendMessage(tabId, message, (response: unknown) => {
+        if (chrome.runtime.lastError || !isPlatformState(response)) return resolve(null);
+        resolve(response);
+      });
+    } catch {
+      resolve(null);
+    }
+  });
+}
 
 async function initPopup(): Promise<void> {
   const [settings, detected] = await Promise.all([loadSettings(), detectUserPlatform()]);
@@ -18,11 +57,16 @@ async function initPopup(): Promise<void> {
   const archSelect = document.getElementById('arch-select') as HTMLSelectElement;
   const collapseToggle = document.getElementById('collapse-toggle') as HTMLInputElement;
   const sidebarToggle = document.getElementById('sidebar-toggle') as HTMLInputElement;
+  const repoPlatform = document.getElementById('repo-platform') as HTMLElement;
+  const repoPlatformStatus = document.getElementById('repo-platform-status') as HTMLElement;
+  const repoPlatformAction = document.getElementById('repo-platform-action') as HTMLButtonElement;
   const languageSelect = document.getElementById('language-select') as HTMLSelectElement;
   const layoutButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.seg-btn'));
   const saveBadge = document.getElementById('save-badge') as HTMLElement;
   const enabledLabel = document.getElementById('enabled-label') as HTMLLabelElement;
   const labels = document.querySelectorAll<HTMLElement>('[data-i18n]');
+  let platformState: PlatformState | null = null;
+  let platformTabId: number | null = null;
 
   let badgeTimer: number | undefined;
   const flashSaved = () => {
@@ -67,7 +111,23 @@ async function initPopup(): Promise<void> {
       btn.classList.toggle('seg-btn--active', active);
       btn.setAttribute('aria-pressed', String(active));
     }
+    renderPlatformNotice(m);
   };
+
+  function renderPlatformNotice(m: Messages) {
+    if (!platformState || platformState.source === 'global') {
+      repoPlatform.hidden = true;
+      return;
+    }
+    const platform = formatPlatformLabel(platformState.target, m);
+    repoPlatformStatus.textContent = platformState.source === 'temporary'
+      ? m.temporaryPlatform(platform)
+      : m.pinnedPlatform(platform);
+    repoPlatformAction.textContent = platformState.source === 'pinned'
+      ? m.unpinPlatform
+      : platformState.pinned ? m.restorePinned : m.restoreDefault;
+    repoPlatform.hidden = false;
+  }
 
   const commit = async (partial: Partial<Settings>) => {
     const next = await saveSettings(partial);
@@ -77,6 +137,15 @@ async function initPopup(): Promise<void> {
 
   applyUI(settings);
   document.body.hidden = false;
+
+  void activeTabId().then(async (tabId) => {
+    if (tabId === null) return;
+    const state = await sendPlatformMessage(tabId, { type: 'grp:platform' });
+    if (!state) return;
+    platformTabId = tabId;
+    platformState = state;
+    renderPlatformNotice(getMessages(languageSelect.value as Language));
+  });
 
   enabledToggle.addEventListener('change', () => {
     void commit({ enabled: enabledToggle.checked });
@@ -111,6 +180,22 @@ async function initPopup(): Promise<void> {
 
   languageSelect.addEventListener('change', () => {
     void commit({ language: languageSelect.value as Language });
+  });
+
+  repoPlatformAction.addEventListener('click', () => {
+    const state = platformState;
+    if (!state || platformTabId === null) return;
+    repoPlatformAction.disabled = true;
+    void sendPlatformMessage(platformTabId, { type: 'grp:reset', repo: state.repo, source: state.source })
+      .then((next) => {
+        if (next) {
+          platformState = next;
+          renderPlatformNotice(getMessages(languageSelect.value as Language));
+        }
+      })
+      .finally(() => {
+        repoPlatformAction.disabled = false;
+      });
   });
 }
 

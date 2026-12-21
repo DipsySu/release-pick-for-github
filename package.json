@@ -1,6 +1,6 @@
 {
   "name": "github-release-pick",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Chrome MV3 extension that reorganizes GitHub Releases pages with OS-aware download picks, platform tabs, and collapsible changelogs.",
@@ -19,5 +19,8 @@
     "typescript": "^5.7.2",
     "vite": "^6.0.5",
     "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "uqr": "0.1.3"
   }
 }

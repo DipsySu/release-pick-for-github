@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   loadSettings: vi.fn(),
   saveSettings: vi.fn(),
   detectUserPlatform: vi.fn(),
+  tabsQuery: vi.fn(),
+  tabsSendMessage: vi.fn(),
 }));
 
 vi.mock('../src/core/storage', () => ({
@@ -25,6 +27,12 @@ async function settle() {
 
 describe('popup platform selection', () => {
   let settings: Settings;
+  let platformState: {
+    repo: string;
+    source: 'temporary' | 'pinned' | 'global';
+    target: { os: 'macos' | 'windows' | 'linux'; arch: 'arm64' | 'x64' };
+    pinned?: { os: 'macos' | 'windows' | 'linux'; arch: 'arm64' | 'x64' };
+  };
 
   beforeEach(() => {
     vi.resetModules();
@@ -38,10 +46,26 @@ describe('popup platform selection', () => {
       return settings;
     });
     mocks.detectUserPlatform.mockResolvedValue({ os: 'macos', arch: 'arm64' });
+    platformState = {
+      repo: 'owner/repo',
+      source: 'global',
+      target: { os: 'macos', arch: 'arm64' },
+    };
+    mocks.tabsQuery.mockImplementation((_query, callback) => callback([{ id: 42 }]));
+    mocks.tabsSendMessage.mockImplementation((_tabId, _message, callback) => callback(platformState));
+    vi.stubGlobal('chrome', {
+      i18n: { getUILanguage: () => 'en' },
+      runtime: {},
+      tabs: {
+        query: mocks.tabsQuery,
+        sendMessage: mocks.tabsSendMessage,
+      },
+    });
   });
 
   afterEach(() => {
     document.body.replaceChildren();
+    vi.unstubAllGlobals();
   });
 
   it('changes Android armv7 to macOS with an Auto architecture in one saved setting', async () => {
@@ -128,5 +152,68 @@ describe('popup platform selection', () => {
     document.querySelector<HTMLInputElement>('#enabled-toggle')!.click();
     await settle();
     expect(document.getElementById('controls-body')?.inert).toBe(false);
+  });
+
+  it('shows a temporary repository platform and restores its pinned platform', async () => {
+    platformState = {
+      repo: 'owner/repo',
+      source: 'temporary',
+      target: { os: 'linux', arch: 'x64' },
+      pinned: { os: 'windows', arch: 'x64' },
+    };
+    mocks.tabsSendMessage.mockImplementation((_tabId, message, callback) => {
+      if ((message as { type: string }).type === 'grp:reset') {
+        platformState = { ...platformState, source: 'pinned', target: platformState.pinned! };
+      }
+      callback(platformState);
+    });
+
+    await import('../src/popup/popup');
+    await settle();
+    await settle();
+
+    const notice = document.getElementById('repo-platform')!;
+    const action = document.getElementById('repo-platform-action') as HTMLButtonElement;
+    expect(notice.hidden).toBe(false);
+    expect(document.getElementById('repo-platform-status')?.textContent).toContain('Linux · x64');
+    action.click();
+    await settle();
+
+    expect(mocks.tabsSendMessage).toHaveBeenLastCalledWith(42, {
+      type: 'grp:reset', repo: 'owner/repo', source: 'temporary',
+    }, expect.any(Function));
+    expect(document.getElementById('repo-platform-status')?.textContent).toContain('Windows · x64');
+  });
+
+  it('keeps the repository platform notice while changing language and hides it without a page reply', async () => {
+    platformState = {
+      repo: 'owner/repo',
+      source: 'pinned',
+      target: { os: 'windows', arch: 'x64' },
+    };
+    await import('../src/popup/popup');
+    await settle();
+    await settle();
+    const language = document.querySelector<HTMLSelectElement>('#language-select')!;
+    language.value = 'zh-CN';
+    language.dispatchEvent(new Event('change'));
+    await settle();
+    expect(document.getElementById('repo-platform')?.hidden).toBe(false);
+    expect(document.getElementById('repo-platform-status')?.textContent).toContain('Windows · x64');
+
+    platformState = { ...platformState, source: 'global' };
+    document.querySelector<HTMLButtonElement>('#repo-platform-action')!.click();
+    await settle();
+    expect(document.getElementById('repo-platform')?.hidden).toBe(true);
+    expect(document.documentElement.lang).toBe('zh-CN');
+    expect(language.value).toBe('zh-CN');
+
+    vi.resetModules();
+    document.body.replaceChildren(...new DOMParser().parseFromString(popupHtml, 'text/html').body.children);
+    mocks.tabsSendMessage.mockImplementation((_tabId, _message, callback) => callback(undefined));
+    await import('../src/popup/popup');
+    await settle();
+    await settle();
+    expect(document.getElementById('repo-platform')?.hidden).toBe(true);
   });
 });

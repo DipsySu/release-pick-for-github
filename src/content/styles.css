@@ -510,3 +510,38 @@
   .grp-skeleton-box, .grp-skeleton-line { animation: none; }
   .grp-sidebar-pick-btn { transition: none; }
 }
+
+/* Per-repository platform controls */
+.grp-platform-toggle small { color: var(--grp-accent); font-weight: 500; font-size: 11px; }
+.grp-platform-toggle small svg { vertical-align: middle; }
+.grp-menu.grp-platform-menu { max-height: min(460px, 85vh); }
+.grp-scope { border-top: 1px solid var(--grp-soft); margin-top: 5px; padding-top: 5px; }
+.grp-menu .grp-scope-action:not([hidden]) {
+  display: flex; align-items: center; gap: 7px; text-align: left; width: 100%;
+  padding: 7px 8px; font-size: 13px; border-radius: 5px; color: var(--grp-accent);
+}
+.grp-menu .grp-scope-action:hover { background: var(--grp-hover); }
+.grp-scope-hint { padding: 4px 8px; color: var(--grp-muted); font-size: 12px; line-height: 1.5; }
+
+/* Extra actions stay on the corresponding files, including in narrow panels. */
+.grp-panel :is(.grp-qr, .grp-curl) { justify-content: center; min-width: 32px; padding-inline: 7px; }
+.grp-qr[aria-expanded=true] { color: var(--grp-accent); border-color: var(--grp-accent); }
+.grp-curl .grp-copy-label:empty { display: none; }
+.grp-menu.grp-qr-menu { width: min(250px, 100vw - 18px); text-align: center; padding: 14px; }
+.grp-qr-menu strong { display: block; font-size: 14px; }
+.grp-qr-code { margin: 10px auto; color-scheme: light; }
+.grp-qr-code svg {
+  display: block; width: min(196px, 100%); margin: auto; border-radius: 6px;
+  background: white; shape-rendering: crispEdges; forced-color-adjust: none;
+}
+.grp-qr-name { overflow-wrap: anywhere; font-weight: 500; }
+.grp-qr-domain { color: var(--grp-muted); margin: 2px 0 10px; font-size: 12px; }
+.grp-qr-menu .grp-icon-btn { width: 100%; justify-content: center; }
+@container grpfiles (max-width: 365px) {
+  .grp-asset-right { gap: 5px; }
+  .grp-asset-right:has(:is(.grp-qr, .grp-curl)) .grp-icon-btn .grp-copy-label { display: none; }
+  .grp-asset-right .grp-qr-menu .grp-icon-btn .grp-copy-label { display: inline; }
+}
+.grp-menu[popover].grp-centered:is(.grp-qr-menu, .grp-platform-menu) {
+  inset-block: 0; margin-block: auto; height: fit-content;
+}

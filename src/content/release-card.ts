@@ -1,4 +1,6 @@
 import { el } from './dom';
+import { copyButton } from './copy-button';
+import { appendDeviceAction, publicRepository } from './device-actions';
 import type { ClassifiedAsset, GroupKey, OrganizedAssets, PlatformInfo } from '../types';
 import { getArchLabel, getOsLabel } from '../core/platform';
 import { getMessages, type Messages } from '../core/i18n';
@@ -20,60 +22,6 @@ export interface ReleaseCardOptions {
   messages?: Messages;
 }
 
-function attachCopyHandler(btn: HTMLButtonElement, value: string, m: Messages): void {
-  const initialTitle = btn.title;
-  const label = el('span', 'grp-copy-label', 'SHA256');
-  const icon = el('span', 'grp-copy-icon');
-  icon.innerHTML = ICONS.copy;
-  btn.append(icon, label);
-
-  let resetTimer: number | undefined;
-  btn.addEventListener('click', async () => {
-    if (btn.getAttribute('aria-busy') === 'true') return;
-    btn.setAttribute('aria-busy', 'true');
-    window.clearTimeout(resetTimer);
-    let copied = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(value);
-        copied = true;
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = value;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          copied = document.execCommand('copy');
-        } finally {
-          ta.remove();
-          btn.focus({ preventScroll: true });
-        }
-      }
-    } catch {
-      // Permission denied: report it on the control, including for keyboard users.
-    }
-    btn.removeAttribute('aria-busy');
-    btn.classList.toggle('grp-copied', copied);
-    btn.classList.toggle('grp-copy-failed', !copied);
-    icon.innerHTML = copied ? ICONS.check : ICONS.copy;
-    label.textContent = copied ? m.copied : m.copyFailed;
-    const status = btn.closest('.grp-panel')?.querySelector('.grp-copy-status');
-    // A different file can be copied before this button's reset timer fires.
-    const announcement = document.createTextNode(label.textContent);
-    status?.replaceChildren(announcement);
-    btn.title = copied ? m.copiedDigest(value) : m.copyFailed;
-    resetTimer = window.setTimeout(() => {
-      btn.classList.remove('grp-copied', 'grp-copy-failed');
-      icon.innerHTML = ICONS.copy;
-      label.textContent = 'SHA256';
-      announcement.remove();
-      btn.title = initialTitle;
-    }, 1600);
-  });
-}
-
 function createBadge(text: string, variant: 'format' | 'arch' = 'format'): HTMLElement {
   return el('span', `grp-badge grp-badge--${variant}`, text);
 }
@@ -88,11 +36,8 @@ function fileLink(asset: ClassifiedAsset, className: string) {
 
 function verification(asset: ClassifiedAsset, m: Messages): HTMLElement | null {
   if (asset.digest) {
-    const button = el('button', 'grp-icon-btn');
-    button.type = 'button';
-    button.title = m.copyDigest(asset.digest);
+    const button = copyButton(asset.digest, m, 'SHA256', m.copyDigest(asset.digest), m.copiedDigest(asset.digest));
     button.setAttribute('aria-label', m.copyForFile(asset.name));
-    attachCopyHandler(button, asset.digest, m);
     return button;
   }
   if (!asset.checksumAssetUrl) return null;
@@ -171,7 +116,7 @@ function renderRecommendedSection({ organized, target, channel = 'stable' }: Rel
   return section;
 }
 
-function renderAssetRow(asset: ClassifiedAsset, m: Messages): HTMLElement {
+function renderAssetRow(asset: ClassifiedAsset, m: Messages, repo: string | null): HTMLElement {
   const row = el('div', 'grp-asset-row');
   row.dataset.filename = asset.name.toLowerCase();
   const main = fileLink(asset, 'grp-asset-link');
@@ -198,6 +143,7 @@ function renderAssetRow(asset: ClassifiedAsset, m: Messages): HTMLElement {
 
   const action = verification(asset, m);
   if (action) right.append(action);
+  if (repo) appendDeviceAction(right, asset, repo, m);
   row.append(right);
   return row;
 }
@@ -252,8 +198,9 @@ export function renderReleasePanel(options: ReleaseCardOptions): HTMLElement {
     browser.hidden = !open;
   }
 
+  const repo = publicRepository();
   const { tabs, search } = createAssetFilter(organized, browserState, (_tab, items, query) => {
-    list.replaceChildren(...items.map((asset) => renderAssetRow(asset, m)));
+    list.replaceChildren(...items.map((asset) => renderAssetRow(asset, m, repo)));
     list.scrollTop = 0;
     if (!items.length) {
       list.append(el('div', 'grp-empty', query ? m.emptySearch(query) : m.emptyGroup));

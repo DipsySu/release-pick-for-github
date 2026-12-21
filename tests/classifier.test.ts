@@ -125,6 +125,25 @@ describe('organizeAssets against real-world release catalogs', () => {
     }
   });
 
+  it('frp v0.72.1: never offers MIPS endianness variants as Linux x64 downloads', () => {
+    const frp = [
+      mk('frp_0.72.1_linux_amd64.tar.gz', 'fatedier', 'frp', 'v0.72.1'),
+      mk('frp_0.72.1_linux_mipsle.tar.gz', 'fatedier', 'frp', 'v0.72.1'),
+      mk('frp_0.72.1_linux_mips64le.tar.gz', 'fatedier', 'frp', 'v0.72.1'),
+    ];
+    const result = organizeAssets(frp, { os: 'linux', arch: 'x64' });
+    expect(result.recommended.map((a) => a.name)).toEqual(['frp_0.72.1_linux_amd64.tar.gz']);
+    const linux = result.groups.find((g) => g.key === 'linux')!;
+    expect(linux.items.map((a) => a.name)).toEqual(expect.arrayContaining(frp.map((a) => a.name)));
+
+    const variants = ['mips', 'mipsel', 'mipsle', 'mips64', 'mips64le', 'mips64el', 'mipseb', 'mipsbe', 'mips64be'];
+    const files = variants.map((cpu) => mk('tool_linux_' + cpu + '.tar.gz'));
+    files.push(mk('tool_linux.tar.gz'));
+    const generic = organizeAssets(files, { os: 'linux', arch: 'x64' });
+    expect(generic.recommended.map((a) => a.name)).toEqual(['tool_linux.tar.gz']);
+    expect(generic.groups.find((g) => g.key === 'linux')!.items).toHaveLength(files.length);
+  });
+
   it('LocalSend: prefers the Windows app over its CLI on the same CPU, but keeps both available', () => {
     const app = mk('LocalSend-1.19.1-windows-arm-64.zip');
     const cli = mk('LocalSend-CLI-1.19.1-windows-arm-64.exe');

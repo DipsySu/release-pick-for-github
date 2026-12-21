@@ -320,7 +320,7 @@ function computeScore(asset: ClassifiedAsset, target: PlatformInfo): number {
   // A plain installer may omit the CPU entirely. A named CPU we cannot match
   // must never be treated as an architecture-neutral download.
   if (asset.arch === 'unknown' && hasToken(lower,
-    'arm(?:v?\\d+[a-z0-9]*)?|aarch\\d+|riscv\\d*[a-z]*|(?:ppc|powerpc)\\d*(?:le)?|s390x?|loong(?:arch)?64|mips(?:64)?(?:el)?|sparc(?:64)?'
+    'arm(?:v?\\d+[a-z0-9]*)?|aarch\\d+|riscv\\d*[a-z]*|(?:ppc|powerpc)\\d*(?:le)?|s390x?|loong(?:arch)?64|mips(?:64)?(?:el|le|eb|be)?|sparc(?:64)?'
   )) return 0;
 
   if (target.arch === 'unknown') {

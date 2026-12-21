@@ -31,13 +31,31 @@
 
 | What you want to do | How to do it |
 | --- | --- |
-| Download for another device | Open the platform menu and choose an OS and architecture, such as **Windows · x64**. Choose **Auto** to return to the detected system. |
+| Download for another device | Pick an OS and architecture in the toolbar, for example **Windows · x64**. The choice lasts until you reload or leave the repository. Choose **Auto** to use the detected system. |
 | Compare builds | The arrow beside the download button shows up to two alternatives. When the desktop app and CLI both match, the desktop app takes priority. |
 | Avoid preview builds | Nightly and pre-release cards use a distinct button and link to the **Latest stable release**. |
 | Find a file | With five or more files, search by filename or enter a full group name such as `Linux`. Press <kbd>Esc</kbd> to clear the query and restore the previous tab. |
 | Check a download | **SHA256** copies the digest GitHub displays. When a paired checksum or signature is available instead, **Verify** opens that file. You still need to compare the downloaded file or verify its signature yourself. |
 
 Release Pick infers compatibility from filenames and formats. Check the filename before downloading, especially if the publisher omits the architecture. If nothing matches, the file list opens automatically. Checksums, signatures, source archives and supporting files stay accessible without being recommended as installers.
+
+### Download for another device (v0.2.0)
+
+Set your usual OS and architecture in the extension popup. To always get Linux builds for [frp](https://github.com/fatedier/frp/releases), choose **Linux · x64** in the toolbar, reopen the menu and choose **Pin this platform for this repository**. The pin applies to Releases and the sidebar. You can try another platform temporarily, return to the pin or unpin it to use your default again.
+
+On public repositories, open **Browse files** to send a download to another device without changing your preferred platform.
+
+- **Android APK** — Click the QR icon next to the file and scan it on your phone. The extension generates the code locally using the direct GitHub link. You can also copy the link.
+- **Linux** — Click the terminal icon to copy a `curl` command for Linux or WSL. With a valid inline SHA-256 digest, the command also checks the downloaded file using `sha256sum`. Review it before running it in a directory without a file of the same name. The extension never executes commands.
+
+<details>
+<summary>See the LocalSend QR code and frp command in Chrome</summary>
+
+![A LocalSend Android APK with its QR code open while macOS remains selected](docs/screenshots/localsend-en.png)
+
+![Pinned Linux x64 target for frp with the download command copied](docs/screenshots/frp-en.png)
+
+</details>
 
 ### Read the notes beside the files
 
@@ -51,7 +69,7 @@ Try [ImHex v1.38.1](https://github.com/WerWolv/ImHex/releases/tag/v1.38.1) with 
 
 | Extension popup | Repository sidebar |
 | --- | --- |
-| <img src="docs/screenshots/settings-en.png" width="320" alt="Extension settings on a Mac with Windows x64 selected as the download target"> | <img src="docs/screenshots/sidebar-en.png" width="296" alt="Quick Pick for the RustDesk Windows x64 installer in the Releases sidebar"> |
+| <img src="docs/screenshots/settings-en.png" width="320" alt="A Mac using automatic defaults with Windows x64 pinned for this repository"> | <img src="docs/screenshots/sidebar-en.png" width="296" alt="Quick Pick for the RustDesk Windows x64 installer in the Releases sidebar"> |
 
 - **Language** follows Chrome by default. Switch to English, 简体中文 or 繁體中文 in the popup. Open tabs keep their search, selected group and expanded notes. Published filenames and release notes stay in their original language.
 - **Quick Pick** adds a direct download under **Releases** on a repository homepage when a matching file is available. The toolbar gear and the popup let you turn it off or disable long-note folding on release lists.
@@ -61,11 +79,11 @@ Try [ImHex v1.38.1](https://github.com/WerWolv/ImHex/releases/tag/v1.38.1) with 
 
 The Manifest V3 content script runs on `https://github.com/*`. It reads release assets from GitHub's own `/releases/expanded_assets/<tag>` endpoint using your existing session, including for private repositories you can access. It needs no API token or separate backend. Self-hosted GitHub domains are outside its scope.
 
-The `storage` permission saves preferences in `chrome.storage.sync`. Release file lists are cached in memory for up to five minutes. Nightly builds are checked again on each visit. If the file list fails to load or parse, GitHub's native assets remain available.
+The `storage` permission keeps global defaults in `chrome.storage.sync`. Repository names and their pinned platforms stay in `chrome.storage.local` on this device. Temporary choices stay in the tab. Release file lists are cached in memory for up to five minutes. Nightly builds are checked again on each visit. If the file list fails to load or parse, GitHub's native assets remain available.
 
 ## Build and test
 
-With Node.js and npm installed, run the following from the repository root.
+If the latest ZIP predates v0.2.0, build from source to try the new features. With Node.js and npm installed, run the following from the repository root.
 
 ```sh
 npm ci
