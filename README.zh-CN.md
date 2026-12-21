@@ -1,0 +1,90 @@
+<h1 align="center">
+  <img src="public/icons/icon128.png" width="48" height="48" alt=""><br>
+  GitHub Release Pick
+</h1>
+
+<p align="center">
+  这款 Chrome 扩展会根据你的系统和处理器架构，在 GitHub 更新日志上方直接推荐合适的安装包。
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong>
+  &nbsp; | &nbsp;
+  <a href="https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip"><strong>下载 Chrome 扩展 ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/github-release-pick/releases/latest">版本说明</a>
+</p>
+
+![在 Chrome 中打开 RustDesk 1.5.5，扩展为 Apple Silicon 推荐 arm64 版 DMG，并将 32 个文件按平台分组。](docs/screenshots/rustdesk-zh.png)
+
+以 [RustDesk 1.5.5](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) 为例，这个版本有 32 个文件。在 Apple Silicon Mac 上，首个下载按钮直接指向 arm64 版 DMG。展开「浏览文件」，就能看到两个 Mac 版本，也可以切到其他平台。
+
+## 安装到 Chrome
+
+1. [下载 `github-release-pick-chrome.zip`](https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip)，解压到一个可以长期保留的文件夹。GitHub 自动生成的 **Source code** 压缩包需要自行构建。
+2. 在桌面版 Chrome 地址栏输入 `chrome://extensions`，打开右上角的「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选择解压后直接包含 `manifest.json` 的文件夹。
+4. 打开 [RustDesk 版本列表](https://github.com/rustdesk/rustdesk/releases)，或刷新已打开的 GitHub 标签页。第一个版本上方会出现 **Release Pick** 工具栏。
+
+**更新扩展**时，将新版 ZIP 的内容解压到原文件夹并替换旧文件，在 `chrome://extensions` 中点击扩展卡片上的「重新加载」，然后刷新 GitHub 标签页。
+
+## 怎么找到需要的文件
+
+| 想做什么 | 操作 |
+| --- | --- |
+| 给另一台设备下载安装包 | 打开工具栏的平台菜单，选择系统和架构，例如 **Windows · x64**。选「自动」即可恢复本机检测。 |
+| 比较同一版本的不同安装包 | 点击下载按钮旁的箭头，最多可查看两个备选。桌面应用和命令行工具同时匹配时，优先推荐桌面应用。 |
+| 只用稳定版 | 每日构建版和预发布版使用醒目的提示色，点击「最新稳定版」即可切换。 |
+| 搜索文件 | 至少有 5 个文件时显示搜索框。输入文件名片段，或输入完整的分组名，如 `Linux`。按 <kbd>Esc</kbd> 清空搜索并返回原来的分组。 |
+| 校验下载 | 点击 **SHA256** 复制 GitHub 提供的摘要。没有行内摘要但存在配对的校验文件或签名时，点击「校验」可打开对应文件。下载后仍需自行比对摘要或验证签名。 |
+
+扩展根据文件名和格式判断兼容性。发布者没有标明架构时，建议下载前对照项目说明确认。找不到匹配项时，扩展会自动展开文件列表。校验文件、签名、源码和辅助文件仍可搜索和下载，推荐安装包时会排除这些文件。
+
+### 一边读更新日志，一边挑安装包
+
+默认的「置顶卡片」把下载区放在更新日志上方。窗口宽度达到 1100 像素时，切换到「分栏视图」可在右侧查看文件。拖动分隔线或聚焦后按方向键调整宽度，双击恢复默认值。「原生布局」会还原 GitHub 的排版，并保留工具栏。
+
+![深色模式下的 ImHex 分栏视图，左侧是更新日志，右侧是 4 个与 AppImage 相关的文件。](docs/screenshots/imhex-split-zh.png)
+
+可以在 [ImHex v1.38.1](https://github.com/WerWolv/ImHex/releases/tag/v1.38.1) 试试。选择 **Linux · x64**，输入 `AppImage`，列表会同时列出相关的 `.zsync` 文件，主下载按钮仍然指向 AppImage。
+
+### 扩展设置与侧栏快速下载
+
+| 扩展弹窗 | 仓库首页侧栏 |
+| --- | --- |
+| <img src="docs/screenshots/settings-zh.png" width="320" alt="在 Mac 的扩展弹窗中将下载目标设为 Windows x64"> | <img src="docs/screenshots/sidebar-zh.png" width="296" alt="RustDesk 仓库侧栏为 Windows x64 提供快速下载按钮"> |
+
+- **语言**默认跟随 Chrome，可在弹窗底部选择简体中文、繁體中文或 English。切换后，已打开的标签页会保留搜索词、当前分组和已展开的日志。项目原文和发布者提供的文件名保持不变。
+- **侧栏快速下载**会在仓库首页的 **Releases** 下方显示匹配的安装包。可在工具栏的齿轮菜单或扩展弹窗中关闭此功能，也可以关闭版本列表的长日志折叠。
+- 使用**键盘**时，聚焦分组后可用方向键切换平台。窄屏可从「更多」选择其他平台。键盘焦点进入被折叠的链接时，日志会自动展开。界面遵循系统的「减少动态效果」设置。
+
+## 权限与隐私
+
+这个 Manifest V3 扩展的内容脚本只在 `https://github.com/*` 运行。它使用当前 GitHub 登录会话，通过 GitHub 自己的 `/releases/expanded_assets/<tag>` 接口读取文件列表。已有访问权限的私有仓库也适用，无需 API 令牌或额外服务器。自托管的 GitHub 域名不在支持范围内。
+
+扩展使用 `storage` 权限将偏好设置保存到 `chrome.storage.sync`。普通版本的文件列表在页面内存中最多缓存 5 分钟，每次重新访问每日构建版时会重新获取。加载或解析失败时，仍能使用 GitHub 原生文件列表。
+
+## 构建与测试
+
+安装 Node.js 和 npm 后，在仓库根目录运行以下命令。
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+按上面的安装步骤加载生成的 `dist/` 目录。自行打包时，压缩 `dist/` **里面的文件**，确保 ZIP 根目录直接包含 `manifest.json`。
+
+本文截图均来自桌面版 Chrome 加载解压后扩展的实测。还可以用 [PowerToys](https://github.com/microsoft/PowerToys/releases) 试折叠长日志，用 [Alacritty](https://github.com/alacritty/alacritty/releases) 试复制摘要，用 [scrcpy](https://github.com/Genymobile/scrcpy/releases) 检查不同架构的文件匹配。
+
+<details>
+<summary>项目结构</summary>
+
+- `src/core/` 负责平台检测、文件分类与排序、解析 GitHub 响应和保存偏好设置。
+- `src/content/` 管理页面导航、工具栏、下载卡片和仓库侧栏。
+- `src/popup/` 是扩展设置面板。
+- `src/core/locales/` 存放界面翻译，`public/_locales/` 存放 Chrome 扩展清单的翻译。
+- `tests/` 包含 Vitest 单元测试和 DOM 集成测试。
+
+</details>

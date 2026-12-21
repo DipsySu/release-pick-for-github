@@ -1,51 +1,90 @@
-# GitHub Release Pick
+<h1 align="center">
+  <img src="public/icons/icon128.png" width="48" height="48" alt=""><br>
+  GitHub Release Pick
+</h1>
 
-A lightweight Chrome (Manifest V3) extension that reorganizes GitHub Releases pages so you can find and download the right installer without scrolling past huge changelogs or sorting through dozens of checksums and source archives.
+<p align="center">
+  A Chrome extension that puts the download for your OS and CPU above the release notes on GitHub.
+</p>
 
-## Features
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  &nbsp; | &nbsp;
+  <a href="https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip"><strong>Download Chrome ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/github-release-pick/releases/latest">Release notes</a>
+</p>
 
-- **Language** follows Chrome by default. Choose English, 简体中文 or 繁體中文 in the extension popup to override it, even when the extension is off. Open tabs update immediately and keep the current search, selected platform tab and expanded release notes. The extension description in Chrome follows the browser language. Repository text and published filenames stay unchanged.
-- **One recommended download** appears above the notes with its format, size and available verification action. When both a desktop app and a CLI are available for the same platform and architecture, the desktop app takes priority. The arrow beside the button reveals up to two more matches. When there is no match, the file list opens automatically.
-- **Target platform** defaults to the detected system. Pick a different OS and architecture in the toolbar, or choose **Auto** to restore detection. Changing OS in the popup resets an incompatible architecture to **Auto**. Use the gear to manage long notes and the repository sidebar.
-- **Release channels** distinguish stable downloads from pre-release and nightly builds. Preview cards include a shortcut to GitHub's latest stable release.
-- **Three layouts** are available from the toolbar.
-  - **Top Card** places the download above the release notes by default.
-  - **Split View** keeps the download panel beside the notes on screens at least 1100 px wide. Drag the divider or focus it and use the arrow keys to adjust the width for this page. Double-click it to reset. Narrow screens use one column.
-  - **Native** restores GitHub's layout and keeps the toolbar available.
-- **Browse files** expands the full list. Releases with five or more files have a search field. Search by filename or type a group name such as `Linux` to include all its packages, even when the filenames omit the OS. Each tab shows its match count. Clear the query or press Esc to restore the previous tab. Use the arrow keys on a tab to switch groups, or **More** in compact layouts.
-- **Platform Tabs & Noise Reduction**: Groups assets into `macOS`, `Windows`, `Linux`, `Android`, `iOS`, `Other`, and tucks `.sha256`, `.sig`, `.asc`, `.blockmap`, updater manifests, and `Source code` archives into `Checksums & Source`.
-- **Supporting files** remain searchable and downloadable. The extension excludes recognized update archives, debug symbols, Group Policy templates, manual pages, shell completions, and desktop integration files from installer counts and recommendations.
-- **One-Click SHA-256 Copy & Pairing**: Copies inline GitHub SHA-256 digests directly, or links standalone `.sha256`/`.sig` files next to their installer.
-- **Collapsible long release notes** keep the collapse button in view when closing a long changelog. Tabbing to a hidden link reveals the full notes. Menus and controls respect reduced motion preferences.
-- **Repo Home Sidebar Quick Pick**: Adds a compact direct download button in the repository homepage's `Releases` sidebar section.
-- **Asset loading** uses GitHub's same-origin `/releases/expanded_assets/<tag>` HTML fragment with your existing GitHub access. No API token or separate backend is required. If the fragment cannot be loaded or parsed, GitHub's native files remain visible.
-- **Freshness** is checked each time you revisit a nightly release. Other release file lists are cached for up to five minutes within the page session.
-- **Native GitHub Theme Support**: Built with GitHub Primer CSS variables for seamless light, dark, and dimmed themes.
+![RustDesk 1.5.5 in Chrome. Release Pick recommends the arm64 DMG on Apple Silicon and groups 32 files by platform.](docs/screenshots/rustdesk-en.png)
 
-## Build & Load in Chrome
+[RustDesk 1.5.5](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) has 32 files. On an Apple Silicon Mac, the first button points to the arm64 DMG. **Browse files** shows both Mac builds and lets you switch to another platform.
 
-```bash
-npm install
+## Install in Chrome
+
+1. [Download `github-release-pick-chrome.zip`](https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip) and extract it to a folder you can keep. GitHub's **Source code** archives require a separate build.
+2. Open `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
+3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+4. Open [RustDesk Releases](https://github.com/rustdesk/rustdesk/releases) or refresh an existing GitHub tab. Look for **Release Pick** above the first release.
+
+**Updating** — Replace the files in the same folder with the contents of the new ZIP. Click **Reload** on the extension card in `chrome://extensions`, then refresh your GitHub tabs.
+
+## Find a download
+
+| What you want to do | How to do it |
+| --- | --- |
+| Download for another device | Open the platform menu and choose an OS and architecture, such as **Windows · x64**. Choose **Auto** to return to the detected system. |
+| Compare builds | The arrow beside the download button shows up to two alternatives. When the desktop app and CLI both match, the desktop app takes priority. |
+| Avoid preview builds | Nightly and pre-release cards use a distinct button and link to the **Latest stable release**. |
+| Find a file | With five or more files, search by filename or enter a full group name such as `Linux`. Press <kbd>Esc</kbd> to clear the query and restore the previous tab. |
+| Check a download | **SHA256** copies the digest GitHub displays. When a paired checksum or signature is available instead, **Verify** opens that file. You still need to compare the downloaded file or verify its signature yourself. |
+
+Release Pick infers compatibility from filenames and formats. Check the filename before downloading, especially if the publisher omits the architecture. If nothing matches, the file list opens automatically. Checksums, signatures, source archives and supporting files stay accessible without being recommended as installers.
+
+### Read the notes beside the files
+
+**Top Card** is the default. On screens at least 1100 px wide, **Split View** keeps the files beside the notes. Drag the divider, or focus it and use the arrow keys. Double-click to reset its width. **Native** restores GitHub's layout while keeping the toolbar available.
+
+![ImHex in dark mode with release notes on the left and four AppImage search results on the right.](docs/screenshots/imhex-split-en.png)
+
+Try [ImHex v1.38.1](https://github.com/WerWolv/ImHex/releases/tag/v1.38.1) with **Linux · x64** selected. Searching for `AppImage` also finds the related `.zsync` files. The recommended download remains the AppImage.
+
+### Settings and Quick Pick
+
+| Extension popup | Repository sidebar |
+| --- | --- |
+| <img src="docs/screenshots/settings-en.png" width="320" alt="Extension settings on a Mac with Windows x64 selected as the download target"> | <img src="docs/screenshots/sidebar-en.png" width="296" alt="Quick Pick for the RustDesk Windows x64 installer in the Releases sidebar"> |
+
+- **Language** follows Chrome by default. Switch to English, 简体中文 or 繁體中文 in the popup. Open tabs keep their search, selected group and expanded notes. Published filenames and release notes stay in their original language.
+- **Quick Pick** adds a direct download under **Releases** on a repository homepage when a matching file is available. The toolbar gear and the popup let you turn it off or disable long-note folding on release lists.
+- **Keyboard and motion** — Use the arrow keys to switch file tabs. On narrow panels, **More** lists additional platforms. Focusing a link hidden in folded notes reveals it. The interface respects reduced motion preferences.
+
+## Access and privacy
+
+The Manifest V3 content script runs on `https://github.com/*`. It reads release assets from GitHub's own `/releases/expanded_assets/<tag>` endpoint using your existing session, including for private repositories you can access. It needs no API token or separate backend. Self-hosted GitHub domains are outside its scope.
+
+The `storage` permission saves preferences in `chrome.storage.sync`. Release file lists are cached in memory for up to five minutes. Nightly builds are checked again on each visit. If the file list fails to load or parse, GitHub's native assets remain available.
+
+## Build and test
+
+With Node.js and npm installed, run the following from the repository root.
+
+```sh
+npm ci
+npm run typecheck
+npm test
 npm run build
 ```
 
-1. Open `chrome://extensions` in Chrome (or any Chromium browser).
-2. Enable **Developer mode** in the top-right corner.
-3. Click **Load unpacked** and select the generated `dist/` folder.
-4. Visit any GitHub repository's `/releases` page, `/releases/tag/...` page, or homepage.
+Load the resulting `dist/` folder using the installation steps above. To package it, archive the **contents** of `dist/` so `manifest.json` is at the ZIP root.
 
-## Development
+The screenshots above were captured in desktop Chrome with the unpacked extension. Other useful test cases include [PowerToys](https://github.com/microsoft/PowerToys/releases) for long notes, [Alacritty](https://github.com/alacritty/alacritty/releases) for digest copying, and [scrcpy](https://github.com/Genymobile/scrcpy/releases) for architecture naming.
 
-```bash
-npm test          # Run unit and JSDOM integration tests
-npm run typecheck # Run TypeScript strict type checking
-npm run build     # Regenerate icons and build MV3 bundle into dist/
-```
+<details>
+<summary>Project structure</summary>
 
-## Project Structure
+- `src/core/` detects platforms, ranks files, parses GitHub responses and stores preferences.
+- `src/content/` manages navigation, the toolbar, release cards and the repository sidebar.
+- `src/popup/` contains the settings UI.
+- `src/core/locales/` contains UI translations. `public/_locales/` localizes the Chrome manifest.
+- `tests/` contains Vitest unit tests and DOM integration tests.
 
-- `src/core/locales/` contains the typed interface translations. `src/core/i18n.ts` resolves language preferences, with English as the fallback. `public/_locales/` contains the Chrome manifest translations.
-- `src/core/` — Platform detection, filename classifier/scoring engine, `expanded_assets` HTML parser, cached same-origin fetcher, and `chrome.storage.sync` wrapper.
-- `src/content/` — Content script lifecycle (Turbo/PJAX & MutationObserver aware), release page controller, pick card UI, repo sidebar quick pick, and Primer-compatible CSS.
-- `src/popup/` — Extension popup settings panel synced across tabs.
-- `tests/` — Vitest unit and JSDOM integration tests.
+</details>
