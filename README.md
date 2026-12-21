@@ -83,7 +83,7 @@ The `storage` permission keeps global defaults in `chrome.storage.sync`. Reposit
 
 ## Build and test
 
-If the latest ZIP predates v0.2.0, build from source to try the new features. With Node.js and npm installed, run the following from the repository root.
+With Node.js 24 and npm installed, run the following from the repository root.
 
 ```sh
 npm ci
@@ -92,7 +92,9 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To package it, archive the **contents** of `dist/` so `manifest.json` is at the ZIP root.
+Load the resulting `dist/` folder using the installation steps above. To build the same ZIP locally with Python 3, run `python3 scripts/package-extension.py v0.2.0 github-release-pick-chrome.zip`. The tag must match the package and extension versions.
+
+Pushing a stable version tag such as `v0.2.0` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 
 The screenshots above were captured in desktop Chrome with the unpacked extension. Other useful test cases include [PowerToys](https://github.com/microsoft/PowerToys/releases) for long notes, [Alacritty](https://github.com/alacritty/alacritty/releases) for digest copying, and [scrcpy](https://github.com/Genymobile/scrcpy/releases) for architecture naming.
 

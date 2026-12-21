@@ -83,7 +83,7 @@
 
 ## 构建与测试
 
-如果最新 ZIP 的版本低于 v0.2.0，可从源码构建以体验新功能。安装 Node.js 和 npm 后，在仓库根目录运行以下命令。
+安装 Node.js 24 和 npm 后，在仓库根目录运行以下命令。
 
 ```sh
 npm ci
@@ -92,7 +92,9 @@ npm test
 npm run build
 ```
 
-按上面的安装步骤加载生成的 `dist/` 目录。自行打包时，压缩 `dist/` **里面的文件**，确保 ZIP 根目录直接包含 `manifest.json`。
+按上面的安装步骤加载生成的 `dist/` 目录。使用 Python 3 在本地运行 `python3 scripts/package-extension.py v0.2.0 github-release-pick-chrome.zip` 可生成同样的 ZIP。标签要与 npm 包和扩展清单中的版本一致。
+
+推送形如 `v0.2.0` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
 
 本文截图均来自桌面版 Chrome 加载解压后扩展的实测。还可以用 [PowerToys](https://github.com/microsoft/PowerToys/releases) 试折叠长日志，用 [Alacritty](https://github.com/alacritty/alacritty/releases) 试复制摘要，用 [scrcpy](https://github.com/Genymobile/scrcpy/releases) 检查不同架构的文件匹配。
 

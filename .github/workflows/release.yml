@@ -1,0 +1,67 @@
+name: Release Chrome extension
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked dependencies from npm
+        run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Package and validate the extension
+        run: |
+          mkdir release
+          python3 scripts/package-extension.py "$GITHUB_REF_NAME" release/github-release-pick-chrome.zip
+          if [[ -f ".github/releases/$GITHUB_REF_NAME.md" ]]; then
+            cp ".github/releases/$GITHUB_REF_NAME.md" release/notes.md
+          fi
+          cd release
+          sha256sum github-release-pick-chrome.zip > github-release-pick-chrome.zip.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chrome-release
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chrome-release
+      - name: Verify artifact and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check github-release-pick-chrome.zip.sha256
+          unzip -tq github-release-pick-chrome.zip
+          notes=(--generate-notes)
+          if [[ -f notes.md ]]; then
+            printf '\n## SHA-256\n\n```text\n%s\n```\n' "$(cat github-release-pick-chrome.zip.sha256)" >> notes.md
+            notes=(--notes-file notes.md)
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "GitHub Release Pick $GITHUB_REF_NAME" "${notes[@]}" \
+            github-release-pick-chrome.zip github-release-pick-chrome.zip.sha256
