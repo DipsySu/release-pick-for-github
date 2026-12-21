@@ -50,7 +50,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
@@ -58,7 +58,7 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -121,6 +121,11 @@ body {
 
 .switch input:checked + .slider::before {
   transform: translateX(16px);
+}
+
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .section {
@@ -234,16 +239,42 @@ body {
 }
 
 .footer {
-  display: flex;
+  display: grid;
   align-items: center;
-  justify-content: space-between;
+  grid-template-columns: 1fr auto;
+  gap: 10px 6px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
   font-size: 11px;
   color: var(--muted);
 }
 
+.language-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+}
+
+.language-label {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.language-select {
+  width: 154px;
+  height: 26px;
+  padding-inline: 6px;
+  font-size: 11px;
+}
+
+.footer-note {
+  min-width: 0;
+}
+
 .save-badge {
+  margin-left: auto;
   color: var(--success);
   font-weight: 600;
   opacity: 0;
@@ -252,4 +283,10 @@ body {
 
 .save-badge--visible {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider, .slider::before, .section, .save-badge {
+    transition: none;
+  }
 }

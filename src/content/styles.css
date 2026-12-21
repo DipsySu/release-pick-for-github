@@ -27,8 +27,8 @@
   border: 0;
 }
 :is(.grp-toolbar, .grp-panel, .grp-menu, .grp-sidebar-pick) :is(button,a,select,input):focus-visible,
-.grp-splitter:focus-visible {
-  outline: 2px solid var(--grp-accent);
+.grp-splitter:focus-visible, .grp-notes-toggle:focus-visible {
+  outline: 2px solid var(--fgColor-accent, #0969da);
   outline-offset: 2px;
 }
 :is(.grp-toolbar, .grp-panel, .grp-menu) svg { flex: none; vertical-align: text-bottom; }
@@ -226,6 +226,8 @@
 }
 .grp-rec-controls .grp-icon-btn { min-height: 32px; background: var(--grp-bg); }
 .grp-panel .grp-copied { color: var(--fgColor-success, #1a7f37); }
+.grp-panel .grp-copy-failed { color: var(--fgColor-danger, #cf222e); }
+.grp-copy-icon { display: inline-flex; }
 
 /* File browser */
 .grp-panel-head, .grp-panel-title, .grp-panel .grp-browse {
@@ -288,18 +290,22 @@
 .grp-empty { text-align: center; padding: 20px 14px; color: var(--grp-muted); overflow-wrap: anywhere; }
 /* ---------- Collapsible Release Notes ---------- */
 .grp-notes-collapsed {
+  --grp-notes-fade: 76px;
   position: relative;
   max-height: 220px;
   overflow: hidden;
 }
 
-.grp-notes-collapsed::after {
+/* GitHub's markdown clearfix otherwise renders a zero-width table here. */
+.markdown-body.grp-notes-collapsed::after {
   content: '';
   position: absolute;
+  display: block;
+  width: 100%;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 76px;
+  height: var(--grp-notes-fade);
   pointer-events: none;
   background: linear-gradient(
     to bottom,
@@ -479,12 +485,28 @@
   .grp-rec-controls .grp-icon-btn { padding-inline: 5px; font-size: 11px; }
 }
 @container grpfiles (max-width: 295px) {
-  .grp-rec-controls .grp-icon-btn > span, .grp-tab--pinned .grp-tab-count { display: none; }
+  .grp-rec-controls .grp-icon-btn > span:not(.grp-copy-icon), .grp-tab--pinned .grp-tab-count { display: none; }
   .grp-rec-controls .grp-icon-btn { width: 34px; justify-content: center; }
   .grp-recommended .grp-download { font-size: 11px; gap: 3px; }
   .grp-more { padding-inline: 3px; }
   .grp-panel-head .grp-search-wrap { flex-basis: 100%; max-width: none; }
 }
+.grp-platform-toggle[aria-expanded=true] > svg:last-child,
+.grp-alternatives-toggle[aria-expanded=true] > svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .grp-browse svg, .grp-platform-toggle > svg:last-child, .grp-alternatives-toggle > svg {
+    transition: transform 130ms ease-out;
+  }
+  .grp-menu:popover-open { animation: grp-appear 120ms ease-out; }
+  .grp-panel .grp-tab, .grp-toolbar .grp-seg-btn, .grp-panel .grp-icon-btn {
+    transition: color 110ms ease, border-color 110ms ease, background-color 110ms ease;
+  }
+}
+@keyframes grp-appear {
+  from { opacity: 0; translate: 0 -3px; }
+  to { opacity: 1; translate: 0 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .grp-skeleton-box, .grp-skeleton-line { animation: none; }
+  .grp-sidebar-pick-btn { transition: none; }
 }

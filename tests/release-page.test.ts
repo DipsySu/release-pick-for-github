@@ -194,6 +194,87 @@ describe('ReleasePageController DOM integration', () => {
     expect(notes.classList.contains('grp-notes-collapsed')).toBe(false);
   });
 
+  it('translates an open release in place and keeps the original tab for Escape', async () => {
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    const ctrl = new ReleasePageController({ ...DEFAULT_SETTINGS, language: 'en' }, mac, mac);
+    ctrl.mount();
+    await flushPromises();
+    const pageLanguage = document.documentElement.lang;
+    const notes = document.querySelector<HTMLButtonElement>('.grp-notes-toggle')!;
+    notes.click();
+    const search = () => document.querySelector<HTMLInputElement>('.grp-search-input')!;
+    search().focus();
+    search().value = 'msi';
+    search().dispatchEvent(new Event('input'));
+    document.querySelector<HTMLButtonElement>('[data-tab=windows]')!.click();
+    search().setSelectionRange(1, 2);
+    const link = document.querySelector<HTMLAnchorElement>('.grp-download')!.href;
+
+    ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-CN' }, mac, mac);
+    ctrl.mount(); // A subsequent mutation observer pass must be idempotent.
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(document.querySelectorAll('.grp-toolbar')).toHaveLength(1);
+    expect(document.querySelector('.grp-toolbar [data-layout=top]')?.textContent).toBe('置顶卡片');
+    expect(document.querySelector('.grp-splitter')?.getAttribute('aria-label')).toBe('调整下载面板宽度');
+    expect(document.documentElement.lang).toBe(pageLanguage);
+    expect(notes.textContent).toBe('收起更新日志');
+    expect(notes.getAttribute('aria-expanded')).toBe('true');
+    expect(search().value).toBe('msi');
+    expect(search().placeholder).toBe('搜索文件…');
+    expect(document.activeElement).toBe(search());
+    expect([search().selectionStart, search().selectionEnd]).toEqual([1, 2]);
+    expect(document.querySelector<HTMLAnchorElement>('.grp-download')!.href).toBe(link);
+    expect(document.querySelector('.grp-panel')?.getAttribute('lang')).toBe('zh-CN');
+    expect(document.querySelector<HTMLElement>('.grp-browser')?.hidden).toBe(false);
+    expect(document.querySelector('.grp-tab--active')?.getAttribute('data-tab')).toBe('windows');
+    expect(document.querySelector('.grp-asset-row .grp-icon-btn')?.textContent).toBe('校验');
+    expect(document.querySelector('.grp-browser [role=status]')?.textContent).toBe('1 个文件');
+
+    ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-TW' }, mac, mac);
+    expect(notes.textContent).toBe('收合版本資訊');
+    expect(search().getAttribute('aria-label')).toBe('篩選版本檔案');
+    search().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(document.querySelector('.grp-tab--active')?.getAttribute('data-tab')).toBe('macos');
+    expect(document.querySelector('.grp-more-select [value=meta]')?.textContent).toBe('校驗檔和原始碼 (2)');
+    expect(search().value).toBe('');
+    search().value = '原始碼';
+    search().dispatchEvent(new Event('input'));
+    expect(document.querySelector('.grp-asset-name')?.textContent).toBe('原始碼 (zip)');
+    expect(document.querySelector('.grp-asset-link')?.getAttribute('href')).toContain('/archive/refs/tags/v0.17.0.zip');
+  });
+
+  it('uses the new locale when an earlier request finishes after a language change', async () => {
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-TW' }, mac, mac);
+    await flushPromises();
+    expect(document.querySelector('.grp-download')?.textContent).toBe('下載 macOS 版');
+    expect(document.querySelector('.grp-count')?.textContent).toBe('3 個安裝檔');
+    expect(document.querySelector('.grp-notes-toggle')?.textContent).toBe('展開版本資訊');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the notes control in view when collapsing a long changelog', async () => {
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    await flushPromises();
+    const toggle = document.querySelector<HTMLButtonElement>('.grp-notes-toggle')!;
+    const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    try {
+      toggle.click();
+      expect(scroll).not.toHaveBeenCalled();
+      vi.spyOn(toggle, 'getBoundingClientRect')
+        .mockReturnValueOnce({ top: 400 } as DOMRect)
+        .mockReturnValueOnce({ top: -695 } as DOMRect);
+      toggle.click();
+      expect(scroll).toHaveBeenCalledWith({ top: -1095, behavior: 'instant' });
+    } finally {
+      scroll.mockRestore();
+    }
+  });
+
   it('falls back to showing native assets when expanded_assets fetch fails', async () => {
     vi.stubGlobal(
       'fetch',
@@ -263,10 +344,13 @@ describe('ReleasePageController DOM integration', () => {
     document.querySelector('.Box-body a')!.setAttribute('href', '/other/tool/releases/tag/v1');
     document.querySelector('.markdown-body')!.innerHTML = '<a href="/alacritty/alacritty/releases/tag/v1">Old tag</a>';
     const mac = { os: 'macos', arch: 'arm64' } as const;
-    new ReleasePageController(DEFAULT_SETTINGS, mac, mac).mount();
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
     await flushPromises();
     expect(fetch).not.toHaveBeenCalled();
     expect(document.querySelector('.grp-panel-host, .grp-hidden-native')).toBeNull();
+    ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-CN' }, mac, mac);
+    expect(document.querySelector('.grp-toolbar [data-layout=top]')?.textContent).toBe('置顶卡片');
   });
 
   it('restores native assets and full notes when a successful response has no assets', async () => {
@@ -325,5 +409,23 @@ describe('ReleasePageController DOM integration', () => {
     search.dispatchEvent(new Event('input'));
     expect(document.querySelector('.grp-asset-link')?.getAttribute('href')).toMatch(/alacritty\.1\.gz$/);
     expect(document.querySelector('.grp-asset-row--recommended')).toBeNull();
+  });
+
+  it('reveals a keyboard-focused link that would be hidden below the notes fade', () => {
+    const notes = document.querySelector<HTMLElement>('.markdown-body')!;
+    notes.innerHTML = '<a href="#intro">Visible</a><a href="#details">Clipped</a>';
+    const [visible, clipped] = Array.from(notes.querySelectorAll('a'));
+    vi.spyOn(notes, 'getBoundingClientRect').mockReturnValue({ bottom: 520 } as DOMRect);
+    vi.spyOn(visible, 'getBoundingClientRect').mockReturnValue({ bottom: 320 } as DOMRect);
+    vi.spyOn(clipped, 'getBoundingClientRect').mockReturnValue({ bottom: 780 } as DOMRect);
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    visible.focus();
+    expect(notes.classList.contains('grp-notes-collapsed')).toBe(true);
+    clipped.focus();
+    expect(notes.classList.contains('grp-notes-collapsed')).toBe(false);
+    expect(document.querySelector('.grp-notes-toggle')?.getAttribute('aria-expanded')).toBe('true');
+    ctrl.cleanup();
   });
 });

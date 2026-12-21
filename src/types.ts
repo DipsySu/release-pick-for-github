@@ -4,6 +4,8 @@ export type Arch = 'arm64' | 'x64' | 'x86' | 'armv7' | 'universal' | 'unknown';
 
 export type LayoutMode = 'top' | 'split' | 'native';
 
+export type Language = 'auto' | 'en' | 'zh-CN' | 'zh-TW';
+
 export type GroupKey = 'macos' | 'windows' | 'linux' | 'android' | 'ios' | 'other' | 'meta';
 
 export interface PlatformInfo {
@@ -13,6 +15,7 @@ export interface PlatformInfo {
 
 export interface Settings {
   enabled: boolean;
+  language: Language;
   layout: LayoutMode;
   osOverride: OS | 'auto';
   archOverride: Arch | 'auto';
@@ -22,6 +25,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
+  language: 'auto',
   layout: 'top',
   osOverride: 'auto',
   archOverride: 'auto',
@@ -51,7 +55,6 @@ export interface ClassifiedAsset extends AssetItem {
 
 export interface AssetGroup {
   key: GroupKey;
-  label: string;
   items: ClassifiedAsset[];
 }
 

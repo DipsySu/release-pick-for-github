@@ -1,13 +1,14 @@
 import type { Arch, LayoutMode, OS, PlatformInfo, Settings } from '../types';
-import { getOsLabel, normalizeArchitectureOverride, PLATFORM_ARCHITECTURES, type SupportedOS } from '../core/platform';
+import { getArchLabel, getOsLabel, normalizeArchitectureOverride, PLATFORM_ARCHITECTURES, type SupportedOS } from '../core/platform';
 import { saveSettings } from '../core/storage';
+import { getMessages, type Messages } from '../core/i18n';
 import { ICONS, getOsIcon } from './icons';
 import { createPopover } from './popover';
 
-export function platformName({ os, arch }: PlatformInfo): string {
+export function platformName({ os, arch }: PlatformInfo, m: Messages = getMessages()): string {
   const chip = os === 'macos' && arch === 'arm64' ? 'Apple Silicon'
-    : os === 'macos' && arch === 'x64' ? 'Intel' : arch;
-  return getOsLabel(os) + (chip === 'unknown' ? '' : ' · ' + chip);
+    : os === 'macos' && arch === 'x64' ? 'Intel' : getArchLabel(arch, undefined, m);
+  return getOsLabel(os, m) + (chip ? ' · ' + chip : '');
 }
 
 function button(className: string, label: string, icon?: string) {
@@ -21,18 +22,18 @@ function button(className: string, label: string, icon?: string) {
   return btn;
 }
 
-function platformPicker(detected: PlatformInfo) {
+function platformPicker(detected: PlatformInfo, m: Messages) {
   const wrapper = document.createElement('div');
   wrapper.className = 'grp-platform';
   const trigger = button('grp-platform-toggle', '');
   trigger.dataset.grpControl = 'platform';
-  const menu = createPopover(trigger, 'Target platform', 'left');
+  const menu = createPopover(trigger, m.targetPlatform, 'left');
   menu.classList.add('grp-platform-menu');
   function option(os: OS | 'auto', arch: Arch | 'auto', name: string) {
     const btn = button('grp-platform-option', name);
     btn.dataset.os = os;
     btn.dataset.arch = arch;
-    btn.setAttribute('aria-label', os === 'auto' ? name : getOsLabel(os) + ' ' + name);
+    btn.setAttribute('aria-label', os === 'auto' ? name : getOsLabel(os, m) + ' ' + name);
     btn.addEventListener('click', () => {
       void saveSettings({ osOverride: os, archOverride: arch });
       menu.hidePopover?.();
@@ -40,14 +41,14 @@ function platformPicker(detected: PlatformInfo) {
     });
     return btn;
   }
-  const auto = option('auto', 'auto', 'Auto · ' + platformName(detected));
+  const auto = option('auto', 'auto', m.autoPlatform(platformName(detected, m)));
   menu.append(auto);
   for (const [os, chips] of Object.entries(PLATFORM_ARCHITECTURES) as Array<[SupportedOS, readonly Arch[]]>) {
     const line = document.createElement('div');
     line.className = 'grp-platform-line';
     const label = document.createElement('span');
     label.innerHTML = getOsIcon(os);
-    label.append(getOsLabel(os));
+    label.append(getOsLabel(os, m));
     line.append(label);
     for (const arch of chips) {
       const name = os === 'macos' ? (arch === 'arm64' ? 'Apple Silicon' : 'Intel') : arch;
@@ -59,19 +60,20 @@ function platformPicker(detected: PlatformInfo) {
   return wrapper;
 }
 
-export function createToolbar(detected: PlatformInfo, singleRelease: boolean) {
+export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m: Messages = getMessages()) {
   const bar = document.createElement('div');
   bar.className = 'grp-toolbar';
   bar.dataset.grpRole = 'toolbar';
+  bar.lang = m.lang;
   const brand = document.createElement('span');
   brand.className = 'grp-brand';
   brand.innerHTML = ICONS.spark + '<span>Release Pick</span>';
   const layouts = document.createElement('div');
   layouts.className = 'grp-segmented';
   layouts.setAttribute('role', 'group');
-  layouts.setAttribute('aria-label', 'Release layout');
+  layouts.setAttribute('aria-label', m.releaseLayout);
   const choices: [LayoutMode, string, string?][] = [
-    ['top', 'Top Card', ICONS.layoutTop], ['split', 'Split View', ICONS.layoutSplit], ['native', 'Native'],
+    ['top', m.topCard, ICONS.layoutTop], ['split', m.splitView, ICONS.layoutSplit], ['native', m.native],
   ];
   for (const [layout, name, icon] of choices) {
     const control = button('grp-seg-btn', name, icon);
@@ -79,9 +81,10 @@ export function createToolbar(detected: PlatformInfo, singleRelease: boolean) {
     control.addEventListener('click', () => void saveSettings({ layout }));
     layouts.append(control);
   }
-  const settings = button('grp-options', 'Release Pick settings', ICONS.settings);
-  settings.title = 'Release Pick settings';
-  const menu = createPopover(settings, 'Release Pick settings');
+  const settings = button('grp-options', m.releasePickSettings, ICONS.settings);
+  settings.title = m.releasePickSettings;
+  settings.setAttribute('aria-label', m.releasePickSettings);
+  const menu = createPopover(settings, m.releasePickSettings);
   menu.classList.add('grp-settings-menu');
   const addSetting = (key: 'collapseLongNotes' | 'repoSidebarQuickPick', title: string) => {
     const label = document.createElement('label');
@@ -92,21 +95,22 @@ export function createToolbar(detected: PlatformInfo, singleRelease: boolean) {
     label.append(check, title);
     menu.append(label);
   };
-  if (!singleRelease) addSetting('collapseLongNotes', 'Collapse long release notes');
-  addSetting('repoSidebarQuickPick', 'Quick pick on repository home');
+  if (!singleRelease) addSetting('collapseLongNotes', m.collapseLongNotes);
+  addSetting('repoSidebarQuickPick', m.quickPickOnHome);
   const actions = document.createElement('div');
   actions.className = 'grp-toolbar-right';
   actions.append(layouts, settings, menu);
-  bar.append(brand, platformPicker(detected), actions);
+  bar.append(brand, platformPicker(detected, m), actions);
   return bar;
 }
 
-export function syncToolbar(bar: HTMLElement, settings: Settings, target: PlatformInfo) {
+export function syncToolbar(bar: HTMLElement, settings: Settings, target: PlatformInfo, m = getMessages(settings.language)) {
+  bar.lang = m.lang;
   const trigger = bar.querySelector<HTMLButtonElement>('.grp-platform-toggle')!;
-  const label = platformName(target);
+  const label = platformName(target, m);
   if (trigger.dataset.label !== label) {
     trigger.dataset.label = label;
-    trigger.setAttribute('aria-label', 'Target platform, ' + label);
+    trigger.setAttribute('aria-label', m.targetPlatformLabel(label));
     trigger.innerHTML = getOsIcon(target.os) + '<span></span>' + ICONS.chevronDown;
     trigger.querySelector('span')!.textContent = label;
   }

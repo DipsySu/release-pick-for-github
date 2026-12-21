@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createSplitter } from '../src/content/splitter';
+import { createSplitter, syncSplitterLabels } from '../src/content/splitter';
+import { getMessages } from '../src/core/i18n';
 
 function pointer(type: string, init: Partial<PointerEvent> = {}): PointerEvent {
   const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: init.clientX ?? 0 }) as PointerEvent;
@@ -38,6 +39,17 @@ describe('createSplitter', () => {
     expect(splitter.getAttribute('aria-valuemax')).toBe('620');
     expect(splitter.getAttribute('aria-valuenow')).toBe('390');
     expect(document.documentElement.style.getPropertyValue('--grp-split-width')).toBe('');
+  });
+
+  it('uses the selected language for its accessible instructions', () => {
+    splitter = createSplitter(boxBody, getMessages('zh-CN'));
+    expect(splitter.lang).toBe('zh-CN');
+    expect(splitter.getAttribute('aria-label')).toBe('调整下载面板宽度');
+    expect(splitter.title).toContain('方向键');
+
+    syncSplitterLabels(splitter, getMessages('en'));
+    expect(splitter.lang).toBe('en');
+    expect(splitter.getAttribute('aria-label')).toBe('Resize download panel');
   });
 
   it('resizes with the keyboard within bounds and resets with a double click', () => {

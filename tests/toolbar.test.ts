@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createToolbar, syncToolbar } from '../src/content/toolbar';
 import { DEFAULT_SETTINGS } from '../src/types';
 import { saveSettings } from '../src/core/storage';
+import { getMessages } from '../src/core/i18n';
 
 vi.mock('../src/core/storage', () => ({ saveSettings: vi.fn() }));
 
@@ -59,5 +60,17 @@ describe('release toolbar', () => {
     syncToolbar(bar, { ...DEFAULT_SETTINGS, osOverride: 'macos', archOverride: 'auto' }, mac);
     expect(bar.querySelector('[data-os=macos][data-arch=arm64]')?.getAttribute('aria-pressed')).toBe('true');
     expect(bar.querySelectorAll('[aria-pressed=true][data-os=macos]')).toHaveLength(1);
+  });
+
+  it('uses translated labels and accessible names when a locale is selected', () => {
+    const bar = createToolbar(mac, false, getMessages('zh-CN'));
+    document.body.append(bar);
+    syncToolbar(bar, { ...DEFAULT_SETTINGS, language: 'zh-CN' }, mac);
+
+    expect(bar.lang).toBe('zh-CN');
+    expect(bar.querySelector('[data-layout=top]')?.textContent).toContain('置顶卡片');
+    expect(bar.querySelector('[data-layout=split]')?.textContent).toContain('分栏视图');
+    expect(bar.querySelector('.grp-platform-toggle')?.getAttribute('aria-label')).toBe('目标平台，macOS · Apple Silicon');
+    expect(bar.querySelector('.grp-options')?.getAttribute('aria-label')).toBe('Release Pick 设置');
   });
 });

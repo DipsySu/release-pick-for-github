@@ -91,4 +91,42 @@ describe('popup platform selection', () => {
     await settle();
     expect(mocks.saveSettings).toHaveBeenCalledWith({ archOverride: 'x64' });
   });
+
+  it('updates visible text and document language as soon as the language changes', async () => {
+    await import('../src/popup/popup');
+    await settle();
+    const language = document.querySelector<HTMLSelectElement>('#language-select')!;
+    language.value = 'zh-CN';
+    language.dispatchEvent(new Event('change'));
+    await settle();
+
+    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ language: 'zh-CN' });
+    expect(document.documentElement.lang).toBe('zh-CN');
+    expect(document.querySelector('#layout-label')?.textContent).toBe('默认布局');
+    expect(document.querySelector('[data-layout=top]')?.textContent).toBe('置顶卡片');
+    expect(document.querySelector('#language-label')?.textContent).toBe('语言');
+    expect(document.querySelector('#detected-platform')?.textContent).toBe('已检测到：macOS · Apple Silicon (arm64)');
+    expect(document.querySelector('#enabled-toggle')?.getAttribute('aria-label')).toBe('启用 GitHub Release Pick');
+    expect(document.querySelector('#arch-select option')?.textContent).toBe('自动');
+    for (const el of document.querySelectorAll('[data-i18n]')) expect(el.textContent?.trim()).toBeTruthy();
+  });
+
+  it('keeps the language selector available while the extension is disabled', async () => {
+    settings = { ...DEFAULT_SETTINGS, enabled: false };
+    await import('../src/popup/popup');
+    await settle();
+    const language = document.querySelector<HTMLSelectElement>('#language-select')!;
+    expect(language.closest('#controls-body')).toBeNull();
+    expect(language.disabled).toBe(false);
+    expect(document.getElementById('controls-body')?.inert).toBe(true);
+
+    language.value = 'zh-TW';
+    language.dispatchEvent(new Event('change'));
+    await settle();
+    expect(mocks.saveSettings).toHaveBeenLastCalledWith({ language: 'zh-TW' });
+    expect(document.querySelector('#layout-label')?.textContent).toBe('預設版面配置');
+    document.querySelector<HTMLInputElement>('#enabled-toggle')!.click();
+    await settle();
+    expect(document.getElementById('controls-body')?.inert).toBe(false);
+  });
 });

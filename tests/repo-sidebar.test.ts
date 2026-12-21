@@ -40,6 +40,10 @@ async function flushPromises(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+function unsupportedAssets(): Response {
+  return new Response(EXPANDED_ASSETS);
+}
+
 describe('RepoSidebarController', () => {
   beforeEach(() => {
     clearAssetCache();
@@ -72,6 +76,77 @@ describe('RepoSidebarController', () => {
       '/rustdesk/rustdesk/releases/expanded_assets/1.5.5',
       expect.any(Object)
     );
+  });
+
+  it('updates just the sidebar labels without reloading the assets or replacing the link', async () => {
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    const ctrl = new RepoSidebarController(DEFAULT_SETTINGS, mac);
+    ctrl.tryInject();
+    await flushPromises();
+    const link = document.querySelector('.grp-sidebar-pick-btn');
+    ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-TW' }, mac);
+    expect(document.querySelector('.grp-sidebar-pick-label')?.textContent).toContain('快速下載 · macOS');
+    expect(document.querySelector('.grp-sidebar-pick-more')?.textContent).toBe('查看全部 1 個安裝檔 →');
+    ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-CN' }, mac);
+    expect(document.querySelector('.grp-sidebar-pick')?.getAttribute('lang')).toBe('zh-CN');
+    expect(document.querySelector('.grp-sidebar-pick-more')?.textContent).toBe('查看全部 1 个安装包 →');
+    expect(document.querySelector('.grp-sidebar-pick-btn')).toBe(link);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits 30 seconds before retrying an unmatched nightly sidebar request', async () => {
+    vi.useFakeTimers();
+    vi.mocked(fetch).mockResolvedValue(unsupportedAssets());
+    try {
+      renderSidebar('nightly');
+      const ctrl = new RepoSidebarController(DEFAULT_SETTINGS, { os: 'ios', arch: 'arm64' });
+      ctrl.tryInject();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      ctrl.tryInject();
+      ctrl.tryInject();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(30_000);
+      ctrl.tryInject();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('clears an unmatched cooldown immediately when the target platform changes', async () => {
+    const ios = { os: 'ios', arch: 'arm64' } as const;
+    const mac = { os: 'macos', arch: 'arm64' } as const;
+    const ctrl = new RepoSidebarController(DEFAULT_SETTINGS, ios);
+    ctrl.tryInject();
+    await flushPromises();
+    expect(document.querySelector('.grp-sidebar-pick')).toBeNull();
+
+    ctrl.update(DEFAULT_SETTINGS, mac);
+    await flushPromises();
+    expect(document.querySelector('.grp-sidebar-pick-name')?.textContent).toBe('rustdesk-1.5.5-aarch64.dmg');
+  });
+
+  it('retries immediately for a changed release tag after an earlier failure', async () => {
+    vi.useFakeTimers();
+    vi.mocked(fetch).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(unsupportedAssets());
+    try {
+      const ctrl = new RepoSidebarController(DEFAULT_SETTINGS, { os: 'ios', arch: 'arm64' });
+      ctrl.tryInject();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      renderSidebar('nightly');
+      ctrl.tryInject();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('re-injects after GitHub replaces the sidebar section', async () => {

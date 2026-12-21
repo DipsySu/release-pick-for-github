@@ -10,60 +10,52 @@ async function init(): Promise<void> {
 
   let settings: Settings = initialSettings;
   let target: PlatformInfo = resolveTargetPlatform(detected, settings);
-  let lastHref = window.location.href;
+  let lastRoute = window.location.pathname + window.location.search;
 
   const releaseCtrl = new ReleasePageController(settings, detected, target);
   const sidebarCtrl = new RepoSidebarController(settings, target);
 
-  const runForCurrentPage = (forceReset = false) => {
-    const pathname = window.location.pathname;
-    if (forceReset) {
-      releaseCtrl.cleanup();
-      sidebarCtrl.cleanup();
+  const cleanup = () => {
+    releaseCtrl.cleanup();
+    sidebarCtrl.cleanup();
+  };
+
+  const runForCurrentPage = () => {
+    const { pathname, search } = window.location;
+    // Turbo fires render and load for one visit. An anchor click within a
+    // changelog should also keep the same panels, queries and split width.
+    const route = pathname + search;
+    if (route !== lastRoute) {
+      lastRoute = route;
+      cleanup();
     }
 
     if (releaseCtrl.isReleasesUrl(pathname)) {
-      sidebarCtrl.cleanup();
       releaseCtrl.mount();
     } else if (sidebarCtrl.isRepoHomeUrl(pathname)) {
-      releaseCtrl.cleanup();
       sidebarCtrl.tryInject();
-    } else {
-      releaseCtrl.cleanup();
-      sidebarCtrl.cleanup();
     }
   };
 
   let debounceTimer: number | undefined;
   const scheduleCheck = () => {
     if (debounceTimer) window.clearTimeout(debounceTimer);
-    debounceTimer = window.setTimeout(() => {
-      const urlChanged = window.location.href !== lastHref;
-      if (urlChanged) {
-        lastHref = window.location.href;
-        runForCurrentPage(true);
-      } else {
-        runForCurrentPage(false);
-      }
-    }, 150);
+    debounceTimer = window.setTimeout(runForCurrentPage, 150);
   };
 
   // Initial mount
-  runForCurrentPage(false);
+  runForCurrentPage();
 
   // GitHub Turbo / PJAX navigation events
-  const navEvents = ['turbo:load', 'turbo:render', 'turbo:frame-load', 'pjax:end', 'popstate'];
+  const navEvents = ['turbo:load', 'turbo:render', 'turbo:frame-load', 'pjax:end'];
   for (const evt of navEvents) {
-    document.addEventListener(evt, () => {
-      lastHref = window.location.href;
-      runForCurrentPage(evt === 'turbo:load' || evt === 'popstate');
-    });
+    document.addEventListener(evt, runForCurrentPage);
   }
+  document.addEventListener('turbo:before-cache', cleanup);
+  window.addEventListener('popstate', scheduleCheck);
 
   // Catch streamed React sidebar content and SPA route transitions
-  const mo = new MutationObserver(() => {
-    scheduleCheck();
-  });
+  const mo = new MutationObserver(scheduleCheck);
   mo.observe(document.documentElement, { childList: true, subtree: true });
 
   // Live settings updates from popup or inline toolbar

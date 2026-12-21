@@ -21,11 +21,14 @@ const groupItems = (tab: Tab): ClassifiedAsset[] =>
   tab === 'all' ? organized.all : organized.groups.find((g) => g.key === tab)?.items ?? [];
 const matching = (tab: Tab, query: string) =>
   groupItems(tab).filter((a) => a.name.toLowerCase().includes(query.toLowerCase()));
-const labelOf = (tab: GroupKey) => organized.groups.find((g) => g.key === tab)?.label;
+const labels: Record<GroupKey, string> = {
+  macos: 'macOS', windows: 'Windows', linux: 'Linux', android: 'Android', ios: 'iOS',
+  meta: 'Checksums & Source', other: 'Other',
+};
 
 function mount(initial: Tab) {
   const calls: Array<{ tab: Tab; items: ClassifiedAsset[]; query: string }> = [];
-  const ui = createAssetFilter(organized, initial, (tab, items, query) => {
+  const ui = createAssetFilter(organized, { activeTab: initial }, (tab, items, query) => {
     calls.push({ tab, items, query });
   });
   document.body.append(ui.search, ui.tabs);
@@ -82,7 +85,7 @@ describe('createAssetFilter', () => {
     m.type('no-such-asset');
     expect(m.last()).toEqual({ tab: 'windows', items: [], query: 'no-such-asset' });
     for (const key of m.order) expect(m.count(key)).toBe('0');
-    expect(m.select.querySelector('option[value="windows"]')?.textContent).toBe(`${labelOf('windows')} (0)`);
+    expect(m.select.querySelector('option[value="windows"]')?.textContent).toBe(`${labels.windows} (0)`);
 
     m.type('');
     expect(m.last()).toEqual({ tab: 'macos', items: groupItems('macos'), query: '' });
@@ -104,6 +107,19 @@ describe('createAssetFilter', () => {
     expect(m.input.value).toBe('');
     expect(m.activeTab()).toBe('windows');
     expect(document.activeElement).toBe(m.tab('windows'));
+  });
+
+  it('finds every file in an exact platform group even if the filename omits its OS', () => {
+    const m = mount('windows');
+    m.type(' LinUX ');
+    expect(m.activeTab()).toBe('all');
+    expect(m.last().items.map((item) => item.name).sort()).toEqual(['app-1.2.0-x86_64.AppImage', 'app_1.2.0_amd64.deb']);
+    expect(m.count('linux')).toBe('2');
+    expect(m.count('all')).toBe('2');
+    m.type('linu');
+    expect(m.last().items).toEqual([]);
+    m.press(m.input, 'Escape');
+    expect(m.activeTab()).toBe('windows');
   });
 
   it('supports roving focus with arrows, Home and End', () => {
@@ -140,7 +156,7 @@ describe('createAssetFilter', () => {
     expect(m.ui.tabs.querySelector('.grp-more .grp-more-label')?.textContent).toBe('More');
     expect(m.ui.tabs.querySelector('.grp-more .grp-more-chevron svg')).not.toBeNull();
     expect(options.map((o) => o.value)).toEqual(organized.groups.map((g) => g.key));
-    expect(options.map((o) => o.textContent)).toEqual(organized.groups.map((g) => `${g.label} (${g.items.length})`));
+    expect(options.map((o) => o.textContent)).toEqual(organized.groups.map((g) => `${labels[g.key]} (${g.items.length})`));
     expect(m.select.value).toBe('macos');
     expect(m.pinnedTabs()).toEqual(['macos']);
 

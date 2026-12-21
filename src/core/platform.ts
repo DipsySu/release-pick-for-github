@@ -1,4 +1,5 @@
 import type { Arch, OS, PlatformInfo, Settings } from '../types';
+import { getMessages } from './i18n';
 
 export const PLATFORM_ARCHITECTURES = {
   macos: ['arm64', 'x64'],
@@ -27,41 +28,32 @@ interface NavigatorUAData {
   }>;
 }
 
-const OS_LABELS: Record<OS, string> = {
+const OS_LABELS: Record<SupportedOS, string> = {
   macos: 'macOS',
   windows: 'Windows',
   linux: 'Linux',
   android: 'Android',
   ios: 'iOS',
-  other: 'Other',
 };
 
-const ARCH_LABELS: Record<Arch, string> = {
-  arm64: 'arm64',
-  x64: 'x64',
-  x86: 'x86',
-  armv7: 'armv7',
-  universal: 'Universal',
-  unknown: '',
-};
-
-export function getOsLabel(os: OS): string {
-  return OS_LABELS[os];
+export function getOsLabel(os: OS, m = getMessages()): string {
+  return os === 'other' ? m.other : OS_LABELS[os];
 }
 
-export function getArchLabel(arch: Arch, os?: OS): string {
+export function getArchLabel(arch: Arch, os?: OS, m = getMessages()): string {
   if (arch === 'arm64' && os === 'macos') {
     return 'Apple Silicon (arm64)';
   }
   if (arch === 'x64' && os === 'macos') {
     return 'Intel (x64)';
   }
-  return ARCH_LABELS[arch];
+  if (arch === 'unknown') return '';
+  return arch === 'universal' ? m.universal : arch;
 }
 
-export function formatPlatformLabel(platform: PlatformInfo): string {
-  const osLabel = getOsLabel(platform.os);
-  const archLabel = getArchLabel(platform.arch, platform.os);
+export function formatPlatformLabel(platform: PlatformInfo, m = getMessages()): string {
+  const osLabel = getOsLabel(platform.os, m);
+  const archLabel = getArchLabel(platform.arch, platform.os, m);
   return archLabel ? `${osLabel} · ${archLabel}` : osLabel;
 }
 

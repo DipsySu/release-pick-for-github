@@ -6,37 +6,37 @@
     <title>GitHub Release Pick</title>
     <link rel="stylesheet" href="./popup.css" />
   </head>
-  <body>
+  <body hidden>
     <main class="popup">
       <header class="header">
         <div class="brand">
           <img src="./icons/icon32.png" alt="" width="24" height="24" class="brand-icon" />
           <div>
             <h1 class="brand-title">GitHub Release Pick</h1>
-            <p class="brand-subtitle" id="detected-platform">Detecting platform…</p>
+            <p class="brand-subtitle" id="detected-platform"></p>
           </div>
         </div>
-        <label class="switch" title="Enable extension">
-          <input type="checkbox" id="enabled-toggle" aria-label="Enable GitHub Release Pick" />
+        <label class="switch" id="enabled-label">
+          <input type="checkbox" id="enabled-toggle" />
           <span class="slider"></span>
         </label>
       </header>
 
       <section class="section" id="controls-body">
         <div class="field">
-          <label class="field-label">Default layout</label>
-          <div class="segmented" role="group" aria-label="Default layout">
-            <button type="button" class="seg-btn" data-layout="top">Top Card</button>
-            <button type="button" class="seg-btn" data-layout="split">Split View</button>
-            <button type="button" class="seg-btn" data-layout="native">Native</button>
+          <label class="field-label" id="layout-label" data-i18n="defaultLayout"></label>
+          <div class="segmented" role="group" aria-labelledby="layout-label">
+            <button type="button" class="seg-btn" data-layout="top" data-i18n="topCard"></button>
+            <button type="button" class="seg-btn" data-layout="split" data-i18n="splitView"></button>
+            <button type="button" class="seg-btn" data-layout="native" data-i18n="native"></button>
           </div>
         </div>
 
         <div class="field-row">
           <div class="field">
-            <label class="field-label" for="os-select">Target OS</label>
+            <label class="field-label" for="os-select" data-i18n="targetOS"></label>
             <select id="os-select" class="select">
-              <option value="auto">Auto</option>
+              <option value="auto" data-i18n="auto"></option>
               <option value="macos">macOS</option>
               <option value="windows">Windows</option>
               <option value="linux">Linux</option>
@@ -46,35 +46,42 @@
           </div>
 
           <div class="field">
-            <label class="field-label" for="arch-select">Architecture</label>
-            <select id="arch-select" class="select">
-              <option value="auto">Auto</option>
-            </select>
+            <label class="field-label" for="arch-select" data-i18n="architecture"></label>
+            <select id="arch-select" class="select"></select>
           </div>
         </div>
 
         <div class="toggles">
-          <label class="check-row">
+          <label class="check-row" for="collapse-toggle">
             <input type="checkbox" id="collapse-toggle" />
             <div>
-              <span class="check-title">Collapse long release notes</span>
-              <span class="check-desc">Shortens long changelogs on /releases lists</span>
+              <span class="check-title" data-i18n="collapseLongNotes"></span>
+              <span class="check-desc" data-i18n="collapseDescription"></span>
             </div>
           </label>
 
-          <label class="check-row">
+          <label class="check-row" for="sidebar-toggle">
             <input type="checkbox" id="sidebar-toggle" />
             <div>
-              <span class="check-title">Repo sidebar quick pick</span>
-              <span class="check-desc">Adds a direct download button on repo home</span>
+              <span class="check-title" data-i18n="sidebarQuickPick"></span>
+              <span class="check-desc" data-i18n="sidebarDescription"></span>
             </div>
           </label>
         </div>
       </section>
 
       <footer class="footer">
-        <span class="footer-note">Zero API tokens · Private repos supported</span>
-        <span class="save-badge" id="save-badge" aria-live="polite">Saved</span>
+        <label class="language-field" for="language-select">
+          <span class="language-label" id="language-label" data-i18n="language"></span>
+          <select id="language-select" class="select language-select">
+            <option value="auto" data-i18n="followBrowser"></option>
+            <option value="en" lang="en">English</option>
+            <option value="zh-CN" lang="zh-CN">简体中文</option>
+            <option value="zh-TW" lang="zh-TW">繁體中文</option>
+          </select>
+        </label>
+        <span class="footer-note" data-i18n="footerNote"></span>
+        <span class="save-badge" id="save-badge" aria-live="polite" data-i18n="saved"></span>
       </footer>
     </main>
     <script type="module" src="./popup.ts"></script>

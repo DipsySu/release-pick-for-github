@@ -1,14 +1,6 @@
 import type { Arch, AssetGroup, AssetItem, ClassifiedAsset, GroupKey, OS, OrganizedAssets, PlatformInfo } from '../types';
 
-const GROUP_META: Array<{ key: GroupKey; label: string }> = [
-  { key: 'macos', label: 'macOS' },
-  { key: 'windows', label: 'Windows' },
-  { key: 'linux', label: 'Linux' },
-  { key: 'android', label: 'Android' },
-  { key: 'ios', label: 'iOS' },
-  { key: 'other', label: 'Other' },
-  { key: 'meta', label: 'Checksums & Source' },
-];
+const GROUP_ORDER: GroupKey[] = ['macos', 'windows', 'linux', 'android', 'ios', 'other', 'meta'];
 
 const META_EXTENSIONS = [
   '.sha256sum',
@@ -414,8 +406,8 @@ export function organizeAssets(assets: AssetItem[], target: PlatformInfo): Organ
 
   // Bucket into ordered groups
   const buckets = new Map<GroupKey, ClassifiedAsset[]>();
-  for (const meta of GROUP_META) {
-    buckets.set(meta.key, []);
+  for (const key of GROUP_ORDER) {
+    buckets.set(key, []);
   }
 
   for (const item of classified) {
@@ -424,16 +416,16 @@ export function organizeAssets(assets: AssetItem[], target: PlatformInfo): Organ
   }
 
   const groups: AssetGroup[] = [];
-  for (const meta of GROUP_META) {
-    const items = buckets.get(meta.key)!;
+  for (const key of GROUP_ORDER) {
+    const items = buckets.get(key)!;
     if (items.length === 0) continue;
 
-    if (meta.key !== 'meta') {
+    if (key !== 'meta') {
       const sortTarget: PlatformInfo =
-        meta.key === target.os
+        key === target.os
           ? target
           : {
-              os: meta.key === 'other' ? 'other' : meta.key,
+              os: key,
               arch: 'unknown',
             };
       items.sort((a, b) => {
@@ -451,7 +443,7 @@ export function organizeAssets(assets: AssetItem[], target: PlatformInfo): Organ
       });
     }
 
-    groups.push({ key: meta.key, label: meta.label, items });
+    groups.push({ key, items });
   }
 
   const metaCount = buckets.get('meta')!.length;

@@ -1,11 +1,13 @@
-import type { AssetItem, GroupKey, LayoutMode, PlatformInfo, Settings } from '../types';
+import type { AssetItem, LayoutMode, PlatformInfo, Settings } from '../types';
 import { organizeAssets } from '../core/classifier';
+import { getMessages, type Messages } from '../core/i18n';
 import { fetchExpandedAssets } from '../core/fetcher';
 import { createToolbar, syncToolbar } from './toolbar';
-import { createSplitter } from './splitter';
+import { createSplitter, syncSplitterLabels } from './splitter';
 import { getReleaseChannel } from './release-channel';
 import { ICONS } from './icons';
-import { createSkeletonPanel, pickDefaultTab, renderReleasePanel } from './release-card';
+import { createSkeletonPanel, pickDefaultTab, renderReleasePanel, type FileBrowserState } from './release-card';
+import { el } from './dom';
 
 interface ReleaseEntry {
   box: HTMLElement;
@@ -16,11 +18,12 @@ interface ReleaseEntry {
   panelContainer: HTMLElement;
   splitter: HTMLElement;
   notesToggleBtn: HTMLButtonElement | null;
+  onNotesFocus?: (event: FocusEvent) => void;
   userExpandedNotes: boolean;
   assets: AssetItem[] | null;
   loading: boolean;
   failed: boolean;
-  activeTab: GroupKey | 'all' | null;
+  browserState?: FileBrowserState;
 }
 
 const LONG_NOTES_THRESHOLD_PX = 360;
@@ -32,11 +35,13 @@ export class ReleasePageController {
   private toolbar: HTMLElement | null = null;
   private isSingleRelease = false;
   private settings: Settings;
+  private messages: Messages;
   private detected: PlatformInfo;
   private target: PlatformInfo;
 
   constructor(settings: Settings, detected: PlatformInfo, target: PlatformInfo) {
     this.settings = settings;
+    this.messages = getMessages(settings.language);
     this.detected = detected;
     this.target = target;
   }
@@ -55,7 +60,7 @@ export class ReleasePageController {
     const boxes = this.findReleaseBoxes();
     if (boxes.length === 0) return;
 
-    if (!this.settings.enabled) {
+    if (!this.settings.enabled || !this.isReleasesUrl(window.location.pathname)) {
       this.cleanup();
       return;
     }
@@ -96,15 +101,23 @@ export class ReleasePageController {
 
   public update(settings: Settings, detected: PlatformInfo, target: PlatformInfo): void {
     const targetChanged = this.target.os !== target.os || this.target.arch !== target.arch;
+    const messages = getMessages(settings.language);
+    const languageChanged = messages !== this.messages;
+    this.messages = messages;
     this.settings = settings;
     this.detected = detected;
     this.target = target;
 
-    if (!this.settings.enabled) {
+    if (!this.settings.enabled || !this.isReleasesUrl(window.location.pathname)) {
       this.cleanup();
       return;
     }
 
+    if (languageChanged && this.toolbar) {
+      const bar = createToolbar(detected, this.isSingleRelease, messages);
+      this.toolbar.replaceWith(bar);
+      this.toolbar = bar;
+    }
     if (this.entries.size === 0) {
       this.mount();
       return;
@@ -113,10 +126,9 @@ export class ReleasePageController {
     this.updateToolbarState();
 
     for (const entry of this.entries.values()) {
-      if (targetChanged && entry.assets) {
-        entry.activeTab = null; // Re-select default tab for new platform
-        this.renderEntryPanel(entry);
-      }
+      if (targetChanged) entry.browserState = undefined;
+      if (languageChanged) syncSplitterLabels(entry.splitter, messages);
+      if (targetChanged || languageChanged) this.renderEntryPanel(entry);
       this.applyLayoutToEntry(entry);
     }
   }
@@ -137,6 +149,7 @@ export class ReleasePageController {
         entry.nativeDetails.classList.remove('grp-hidden-native');
       }
       if (entry.notesEl) {
+        if (entry.onNotesFocus) entry.notesEl.removeEventListener('focusin', entry.onNotesFocus);
         entry.notesEl.classList.remove('grp-notes-collapsed');
       }
       entry.notesToggleBtn?.remove();
@@ -249,7 +262,7 @@ export class ReleasePageController {
     const row = Array.from(boxBody.children).indexOf(panelContainer) + 1;
     boxBody.style.setProperty('--grp-body-row', String(row));
     boxBody.style.setProperty('--grp-header-rows', 'auto '.repeat(row - 1));
-    const splitter = createSplitter(boxBody);
+    const splitter = createSplitter(boxBody, this.messages);
     panelContainer.before(splitter);
     box.classList.add('grp-box-enhanced');
 
@@ -266,7 +279,6 @@ export class ReleasePageController {
       assets: null,
       loading: false,
       failed: false,
-      activeTab: null,
     };
 
     this.entries.set(box, entry);
@@ -313,22 +325,24 @@ export class ReleasePageController {
 
   private renderEntryPanel(entry: ReleaseEntry): void {
     if (!entry.assets) return;
+    const search = entry.browserState && entry.panelContainer.querySelector<HTMLInputElement>('.grp-search-input:focus');
     const organized = organizeAssets(entry.assets, this.target);
-    const activeTab = entry.activeTab ?? pickDefaultTab(organized, this.target);
-    entry.activeTab = activeTab;
+    entry.browserState ??= { activeTab: pickDefaultTab(organized, this.target) };
 
     const panel = renderReleasePanel({
       organized,
       channel: getReleaseChannel(entry.box, entry.expandedUrl),
       target: this.target,
-      activeTab,
-      onTabChange: (tab) => {
-        entry.activeTab = tab;
-      },
+      browserState: entry.browserState,
+      messages: this.messages,
     });
 
-    entry.panelContainer.innerHTML = '';
-    entry.panelContainer.appendChild(panel);
+    entry.panelContainer.replaceChildren(panel);
+    if (search) {
+      const input = panel.querySelector<HTMLInputElement>('.grp-search-input');
+      input?.focus({ preventScroll: true });
+      input?.setSelectionRange(search.selectionStart, search.selectionEnd);
+    }
   }
 
   private applyLayoutToEntry(entry: ReleaseEntry): void {
@@ -370,11 +384,29 @@ export class ReleasePageController {
       btn.type = 'button';
       btn.className = 'grp-notes-toggle';
       btn.addEventListener('click', () => {
+        const before = btn.getBoundingClientRect().top;
         entry.userExpandedNotes = !entry.userExpandedNotes;
         this.syncNotesToggle(entry);
+        // Without compensation a long collapse can jump several releases ahead.
+        if (!entry.userExpandedNotes && before >= 0 && before < window.innerHeight) {
+          const shift = btn.getBoundingClientRect().top - before;
+          if (shift < 0) window.scrollBy({ top: shift, behavior: 'instant' });
+        }
       });
       notes.insertAdjacentElement('afterend', btn);
       entry.notesToggleBtn = btn;
+      // The clipped portion can contain keyboard-focusable links and controls.
+      entry.onNotesFocus = (event) => {
+        if (!notes.classList.contains('grp-notes-collapsed') || !(event.target instanceof HTMLElement)) return;
+        const fade = parseFloat(getComputedStyle(notes).getPropertyValue('--grp-notes-fade')) || 0;
+        const visibleBottom = notes.getBoundingClientRect().bottom - fade;
+        if (notes.scrollTop === 0 && event.target.getBoundingClientRect().bottom <= visibleBottom) return;
+        entry.userExpandedNotes = true;
+        notes.scrollTop = 0;
+        this.syncNotesToggle(entry);
+        event.target.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+      };
+      notes.addEventListener('focusin', entry.onNotesFocus);
     }
 
     if (entry.notesToggleBtn) {
@@ -387,22 +419,23 @@ export class ReleasePageController {
     if (!entry.notesEl || !entry.notesToggleBtn) return;
     const collapsed = !entry.userExpandedNotes;
     entry.notesEl.classList.toggle('grp-notes-collapsed', collapsed);
-    if (entry.notesToggleBtn.getAttribute('aria-expanded') === String(!collapsed)) return;
-    entry.notesToggleBtn.innerHTML = collapsed
-      ? `${ICONS.chevronDown}<span>Expand release notes</span>`
-      : `${ICONS.chevronUp}<span>Collapse release notes</span>`;
+    if (entry.notesToggleBtn.lang === this.messages.lang &&
+        entry.notesToggleBtn.getAttribute('aria-expanded') === String(!collapsed)) return;
+    entry.notesToggleBtn.lang = this.messages.lang;
+    entry.notesToggleBtn.innerHTML = collapsed ? ICONS.chevronDown : ICONS.chevronUp;
+    entry.notesToggleBtn.append(el('span', '', collapsed ? this.messages.expandNotes : this.messages.collapseNotes));
     entry.notesToggleBtn.setAttribute('aria-expanded', String(!collapsed));
   }
 
   private ensureToolbar(firstBox: HTMLElement): void {
     if (this.toolbar?.isConnected) return;
-    const bar = createToolbar(this.detected, this.isSingleRelease);
+    const bar = createToolbar(this.detected, this.isSingleRelease, this.messages);
     const anchor = firstBox.closest('section[data-release-anchor]') ?? firstBox;
     anchor.before(bar);
     this.toolbar = bar;
   }
 
   private updateToolbarState(): void {
-    if (this.toolbar) syncToolbar(this.toolbar, this.settings, this.target);
+    if (this.toolbar) syncToolbar(this.toolbar, this.settings, this.target, this.messages);
   }
 }

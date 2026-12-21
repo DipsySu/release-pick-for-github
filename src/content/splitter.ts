@@ -1,3 +1,5 @@
+import { getMessages, type Messages } from '../core/i18n';
+
 const DEFAULT_WIDTH = 390;
 const MIN_WIDTH = 320;
 const MAX_WIDTH = 640;
@@ -21,18 +23,23 @@ function clamp(value: number, { min, max }: { min: number; max: number }): numbe
   return Math.min(max, Math.max(min, Math.round(value)));
 }
 
+export function syncSplitterLabels(splitter: HTMLElement, m: Messages): void {
+  splitter.lang = m.lang;
+  splitter.setAttribute('aria-label', m.resizePanel);
+  splitter.title = m.resizeHint;
+}
+
 /**
  * Creates the draggable gutter for release Split View. The caller owns insertion
  * and removal, while the chosen width is shared by all release cards on this page.
  */
-export function createSplitter(boxBody: HTMLElement): HTMLElement {
+export function createSplitter(boxBody: HTMLElement, m: Messages = getMessages()): HTMLElement {
   const splitter = document.createElement('div');
   splitter.className = 'grp-splitter';
   splitter.tabIndex = 0;
   splitter.setAttribute('role', 'separator');
   splitter.setAttribute('aria-orientation', 'vertical');
-  splitter.setAttribute('aria-label', 'Resize download panel');
-  splitter.title = 'Drag or use arrow keys to resize. Double-click to reset.';
+  syncSplitterLabels(splitter, m);
 
   const applyWidth = (requested: number, commit = true) => {
     const bounds = getBounds(boxBody);

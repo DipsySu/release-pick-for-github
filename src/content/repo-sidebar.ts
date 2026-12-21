@@ -2,12 +2,22 @@ import type { PlatformInfo, Settings } from '../types';
 import { organizeAssets } from '../core/classifier';
 import { fetchExpandedAssets } from '../core/fetcher';
 import { formatPlatformLabel } from '../core/platform';
+import { getMessages, type Messages } from '../core/i18n';
+import { assetDetails } from './asset-labels';
 import { ICONS } from './icons';
+
+const RETRY_COOLDOWN_MS = 30_000;
+
+interface SidebarAttempt {
+  expandedUrl: string;
+  retryAt: number;
+}
 
 export class RepoSidebarController {
   private settings: Settings;
   private target: PlatformInfo;
-  private pendingUrl: string | null = null;
+  private attempt: SidebarAttempt | null = null;
+  private translatePick?: (messages: Messages) => void;
 
   constructor(settings: Settings, target: PlatformInfo) {
     this.settings = settings;
@@ -57,6 +67,8 @@ export class RepoSidebarController {
 
     if (changed) {
       this.cleanup();
+    } else {
+      this.translatePick?.(getMessages(settings.language));
     }
     this.tryInject();
   }
@@ -71,35 +83,47 @@ export class RepoSidebarController {
     const existing = section.querySelector('.grp-sidebar-pick');
     if (existing?.querySelector('.grp-sidebar-pick-more')?.getAttribute('href') === tagUrl) return;
     existing?.remove();
-    if (this.pendingUrl === expandedUrl) return;
-    this.pendingUrl = expandedUrl;
+    if (this.attempt?.expandedUrl === expandedUrl && this.attempt.retryAt > Date.now()) return;
+    const attempt: SidebarAttempt = { expandedUrl, retryAt: Infinity };
+    this.attempt = attempt;
 
     void fetchExpandedAssets(expandedUrl)
       .then((assets) => {
-        if (this.pendingUrl !== expandedUrl) return;
-        this.pendingUrl = null;
+        if (this.attempt !== attempt) return;
         if (!this.settings.enabled || !this.settings.repoSidebarQuickPick) return;
         if (!this.isRepoHomeUrl(window.location.pathname)) return;
 
         // React may have replaced the entire section while the request was in flight.
         const current = this.findReleasesSidebarSection();
-        if (!current) return;
+        if (!current) {
+          this.attempt = null;
+          return;
+        }
         if (current.expandedUrl !== expandedUrl) {
+          this.attempt = null;
           this.tryInject();
           return;
         }
-        if (current.section.querySelector('.grp-sidebar-pick')) return;
+        if (current.section.querySelector('.grp-sidebar-pick')) {
+          this.attempt = null;
+          return;
+        }
 
         const organized = organizeAssets(assets, this.target);
         const top = organized.recommended[0];
-        if (!top) return;
+        if (!top) {
+          attempt.retryAt = Date.now() + RETRY_COOLDOWN_MS;
+          return;
+        }
 
         const card = document.createElement('div');
         card.className = 'grp-sidebar-pick';
 
         const label = document.createElement('div');
         label.className = 'grp-sidebar-pick-label';
-        label.innerHTML = `${ICONS.spark}<span>Quick pick · ${formatPlatformLabel(this.target)}</span>`;
+        label.innerHTML = ICONS.spark;
+        const caption = document.createElement('span');
+        label.append(caption);
         card.appendChild(label);
 
         const dl = document.createElement('a');
@@ -123,9 +147,6 @@ export class RepoSidebarController {
 
         const metaEl = document.createElement('span');
         metaEl.className = 'grp-sidebar-pick-meta';
-        metaEl.textContent = [top.format, top.arch !== 'unknown' ? top.arch : '', top.size]
-          .filter(Boolean)
-          .join(' · ');
         textWrap.appendChild(metaEl);
 
         dl.appendChild(textWrap);
@@ -134,18 +155,30 @@ export class RepoSidebarController {
         const more = document.createElement('a');
         more.className = 'grp-sidebar-pick-more';
         more.href = tagUrl;
-        more.textContent = `View all ${organized.installableCount} installable assets →`;
         card.appendChild(more);
 
+        const count = organized.installableCount;
+        this.translatePick = (m) => {
+          if (card.lang === m.lang) return;
+          card.lang = m.lang;
+          caption.textContent = m.quickPick(formatPlatformLabel(this.target, m));
+          metaEl.textContent = assetDetails(top, m);
+          more.textContent = m.viewInstallers(count);
+        };
+        this.translatePick(getMessages(this.settings.language));
         current.section.appendChild(card);
+        this.attempt = null;
       })
       .catch(() => {
-        if (this.pendingUrl === expandedUrl) this.pendingUrl = null;
+        if (this.attempt === attempt) {
+          attempt.retryAt = Date.now() + RETRY_COOLDOWN_MS;
+        }
       });
   }
 
   public cleanup(): void {
-    this.pendingUrl = null;
+    this.attempt = null;
+    this.translatePick = undefined;
     document.querySelectorAll('.grp-sidebar-pick').forEach((node) => node.remove());
   }
 
