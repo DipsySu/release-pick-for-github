@@ -37,6 +37,11 @@ describe('classifyAsset', () => {
     const androidApk = classifyAsset(mk('app-arm64-v8a.apk'));
     expect(androidApk.os).toBe('android');
     expect(androidApk.arch).toBe('arm64');
+    expect(classifyAsset(mk('app-armeabi-v7a.apk')).arch).toBe('armv7');
+    expect(classifyAsset(mk('app-arm64v8a.apk')).arch).toBe('arm64');
+    expect(classifyAsset(mk('app-arm32v7a.apk')).arch).toBe('armv7');
+    expect(classifyAsset(mk('app-arm64v80.apk')).arch).toBe('unknown');
+    expect(classifyAsset(mk('LocalSend-1.19.1-windows-arm-64.zip')).arch).toBe('arm64');
 
     const x8664 = classifyAsset(mk('app-windows-x86_64.exe'));
     expect(x8664.os).toBe('windows');
@@ -90,6 +95,28 @@ describe('classifyAsset', () => {
 });
 
 describe('organizeAssets against real-world release catalogs', () => {
+  it('LocalSend: recommends the matching Android APK and keeps other architectures browsable', () => {
+    const arm32 = mk('LocalSend-1.19.1-android-arm32v7.apk');
+    const arm64 = mk('LocalSend-1.19.1-android-arm64v8.apk');
+    const play = mk('LocalSend-1.19.1-android-google-play.apk');
+    const x64 = mk('LocalSend-1.19.1-android-x64.apk');
+    const assets = [arm32, arm64, play, x64];
+
+    for (const [arch, expected] of [['arm64', arm64], ['armv7', arm32], ['x64', x64]] as const) {
+      const result = organizeAssets(assets, { os: 'android', arch });
+      expect(result.recommended.map((a) => a.name)).toEqual([expected.name, play.name]);
+      expect(result.groups.find((g) => g.key === 'android')?.items).toHaveLength(4);
+    }
+  });
+
+  it('does not suggest a 32-bit ARM APK for arm64 when the matching APK is missing', () => {
+    const target = { os: 'android', arch: 'arm64' } as const;
+    const arm32 = mk('app-arm32v7.apk');
+    const universal = mk('app-universal.apk');
+    expect(organizeAssets([arm32], target).recommended).toEqual([]);
+    expect(organizeAssets([arm32, universal], target).recommended.map((a) => a.name)).toEqual([universal.name]);
+  });
+
   it('Alacritty: keeps support files available without calling them installable', () => {
     const assets = [
       mk('alacritty-bindings.5.gz'),

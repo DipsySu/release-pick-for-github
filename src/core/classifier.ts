@@ -206,7 +206,7 @@ function detectArch(name: string): Arch {
   if (hasToken(lower, 'universal2?|fat|lipo|all-arch|all_arch')) {
     return 'universal';
   }
-  if (hasToken(lower, 'arm64e?|aarch64|apple-silicon|apple_silicon|silicon|arm64-v8a')) {
+  if (hasToken(lower, 'arm64e?|arm64v8a?|arm[-_]64|aarch64|apple-silicon|apple_silicon|silicon')) {
     return 'arm64';
   }
   if (hasToken(lower, 'x86_64|x86-64|x86\\.64|x64|amd64|win64|intel|64bit|64-bit|x86_64-v[234]')) {
@@ -215,7 +215,7 @@ function detectArch(name: string): Arch {
   // Bare numbers are ambiguous unless they directly follow a platform name.
   const numeric = lower.match(/(?:^|[^a-z0-9])(?:windows|macos|linux)[-_](64|86)(?=[-_.]|$)/);
   if (numeric) return numeric[1] === '64' ? 'x64' : 'x86';
-  if (hasToken(lower, 'armv7l?|armhf|armeabi-v7a|armeabi|armv6l?|arm32')) {
+  if (hasToken(lower, 'armv7l?|armhf|armeabi-v7a|armeabi|armv6l?|arm32|arm32v7a?')) {
     return 'armv7';
   }
   if (hasToken(lower, 'i386|i486|i586|i686|ia32|x86|win32|32bit|32-bit')) {
