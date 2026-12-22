@@ -2,6 +2,7 @@
   "name": "release-pick-for-github",
   "version": "0.2.2",
   "private": true,
+  "license": "MPL-2.0",
   "type": "module",
   "description": "Chrome MV3 extension that reorganizes GitHub Releases pages with OS-aware download picks, platform tabs, and collapsible changelogs.",
   "scripts": {

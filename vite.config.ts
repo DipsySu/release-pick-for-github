@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
+import { licenseAssets } from './vite.licenses';
 
 export default defineConfig({
   root: resolve(__dirname, 'src/popup'),
   base: './',
   publicDir: resolve(__dirname, 'public'),
+  plugins: [licenseAssets('extension')],
   build: {
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true,

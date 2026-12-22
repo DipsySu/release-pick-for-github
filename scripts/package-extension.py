@@ -36,6 +36,7 @@ def package(tag, output):
 
     required = {
         "manifest.json", "popup.js", "popup.css", "uqr.LICENSE.txt", "icons.LICENSE.txt",
+        "LICENSE.txt", "CC-BY-4.0.txt", "TRADEMARKS.md", "NOTICE.txt",
         manifest["action"]["default_popup"], *manifest["icons"].values(),
         *(f"_locales/{locale}/messages.json" for locale in ("en", "zh_CN", "zh_TW")),
     }

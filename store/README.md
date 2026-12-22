@@ -179,3 +179,7 @@ No account or sign-in is needed.
 - `1-recommendation.png` 和 `3-settings.png` 是扩展界面在 Chrome 中的实际渲染，另加了背景。文件名和大小取自 LocalSend v1.19.1。
 - `2-scan.png` 裁自 GitHub 页面的真实截图。
 - 两张宣传图由 [`promo.svg`](promo.svg) 导出。
+
+## 授权范围
+
+本页的上架操作指南采用 [CC BY 4.0](../LICENSES/CC-BY-4.0.txt)。项目名称、图标、商店上架文案、截图中的原创设计和宣传图适用[品牌使用规范](../TRADEMARKS.md#品牌使用规范)。第三方界面、标识和发布数据归各自权利人所有。

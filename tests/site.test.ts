@@ -15,6 +15,11 @@ const pages = [
   { language: 'en', html: english, folder: '/' },
   { language: 'zh-CN', html: chinese, folder: '/zh/' },
 ] as const;
+const licenses = {
+  code: 'https://github.com/DipsySu/release-pick-for-github/blob/main/LICENSE',
+  documentation: 'https://creativecommons.org/licenses/by/4.0/',
+  trademarks: 'https://github.com/DipsySu/release-pick-for-github/blob/main/TRADEMARKS.md',
+} as const;
 const texts = (root: ParentNode, selector: string) => [...root.querySelectorAll(selector)].map((node) => node.textContent!.trim());
 
 describe('website content', () => {
@@ -53,7 +58,7 @@ describe('website content', () => {
     }
   });
 
-  it.each(pages)('links from the $language page only to addresses that belong to this project', ({ html, folder }) => {
+  it.each(pages)('links from the $language page only to approved addresses', ({ html, folder }) => {
     const page = parse(html);
     const project = `https://github.com/DipsySu/${packageJson.name}`;
     const site = `https://dipsysu.github.io/${packageJson.name}`;
@@ -62,7 +67,7 @@ describe('website content', () => {
     for (const link of links) {
       if (link.startsWith('#')) expect(page.querySelector(link), link).not.toBeNull();
       else if (link.startsWith('.')) expect(link).toBe(folder === '/' ? './zh/' : '../');
-      else expect(link === `https://github.com/${repo}/releases` || link === project || link.startsWith(`${project}/`), link).toBe(true);
+      else expect(link === `https://github.com/${repo}/releases` || link === project || link.startsWith(`${project}/`) || link === licenses.documentation, link).toBe(true);
     }
     expect(links.filter((link) => link.endsWith('.zip'))).toEqual(Array(2).fill(`${project}/releases/latest/download/${zip}`));
     expect(page.querySelector('link[rel=canonical]')!.getAttribute('href')).toBe(site + folder);
@@ -73,6 +78,19 @@ describe('website content', () => {
     for (const node of page.querySelectorAll('[src], link[rel=stylesheet], link[rel=icon]')) {
       expect(node.getAttribute('src') ?? node.getAttribute('href')).toMatch(/^\.\.?\//);
     }
+  });
+
+  it.each([
+    ['en', english, ['MPL-2.0', 'CC BY 4.0', 'brand use policy']],
+    ['zh-CN', chinese, ['MPL-2.0', 'CC BY 4.0', '品牌使用规范']],
+  ] as const)('shows the licensing links in the %s footer', (language, html, labels) => {
+    const footer = parse(html).querySelector('footer')!;
+    expect(texts(footer, '.licensing a')).toEqual(labels);
+    expect([...footer.querySelectorAll('.licensing a')].map((link) => link.getAttribute('href'))).toEqual([
+      licenses.code,
+      licenses.documentation,
+      licenses.trademarks + (language === 'zh-CN' ? '#品牌使用规范' : ''),
+    ]);
   });
 
   it('refuses to build a page with an unknown part, icon or file', () => {

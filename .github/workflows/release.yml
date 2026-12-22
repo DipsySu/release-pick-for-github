@@ -29,6 +29,8 @@ jobs:
         run: |
           mkdir release
           python3 scripts/package-extension.py "$GITHUB_REF_NAME" release/release-pick-for-github-chrome.zip
+          unzip -q release/release-pick-for-github-chrome.zip -d "$RUNNER_TEMP/extension"
+          bash scripts/check-licenses.sh "$RUNNER_TEMP/extension"
           if [[ -f ".github/releases/$GITHUB_REF_NAME.md" ]]; then
             cp ".github/releases/$GITHUB_REF_NAME.md" release/notes.md
           fi

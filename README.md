@@ -15,6 +15,11 @@
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">Release notes</a>
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img alt="Code licensed under MPL-2.0" src="https://img.shields.io/badge/code-MPL--2.0-0969da"></a>
+  <a href="LICENSES/CC-BY-4.0.txt"><img alt="Documentation licensed under CC BY 4.0" src="https://img.shields.io/badge/docs-CC_BY_4.0-1a7f37"></a>
+</p>
+
 ![RustDesk 1.5.5 in Chrome. Release Pick recommends the arm64 DMG on Apple Silicon and groups 32 files by platform.](docs/screenshots/rustdesk-en.png)
 
 [RustDesk 1.5.5](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) has 32 files. On an Apple Silicon Mac, the first button points to the arm64 DMG. **Browse files** shows both Mac builds and lets you switch to another platform.
@@ -113,3 +118,11 @@ The screenshots above were captured in desktop Chrome with the unpacked extensio
 - `tests/` contains Vitest unit tests and DOM integration tests.
 
 </details>
+
+## Licensing and branding
+
+- **Code** · The extension, website code and build tools use [MPL-2.0](LICENSE). If you distribute a modified build, make the source of the MPL-covered files, including your changes, available under MPL-2.0 and tell recipients where to find it.
+- **Documentation** · Original documentation and website copy use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([full text](LICENSES/CC-BY-4.0.txt)). Credit the authors, link to the source and license, and indicate changes. For example, “Adapted from [Release Pick for GitHub](https://github.com/DipsySu/release-pick-for-github) by DipsySu and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Examples shortened.”
+- **Brand** · For a fork, choose your own name, icon and store listing. The [brand policy](TRADEMARKS.md) explains how to credit the original project, show screenshots and redistribute official builds.
+
+[NOTICE.txt](NOTICE.txt) lists the scope and exceptions. Third-party content retains its own terms, including the MIT notices for [uqr](public/uqr.LICENSE.txt) and [Octicons and Bootstrap Icons](public/icons.LICENSE.txt). The release and website workflows include these notices and a link to the exact source revision in each build.

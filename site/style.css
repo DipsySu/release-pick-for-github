@@ -209,6 +209,8 @@ nav a:hover { text-decoration: underline; }
 footer { padding-bottom: 44px; font-size: .94rem; }
 footer .wrap { padding-top: 26px; border-top: 1px solid var(--field-line); }
 footer p { margin-top: 14px; max-width: 44em; color: var(--field-dim); }
+footer .licensing { margin-top: 8px; max-width: 58em; }
+footer .licensing a { white-space: nowrap; }
 
 /* Keep the download button on the first screen of a low window. */
 @media (min-width: 901px) and (max-height: 780px) {

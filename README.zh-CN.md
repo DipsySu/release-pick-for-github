@@ -15,6 +15,11 @@
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">版本说明</a>
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img alt="代码采用 MPL-2.0" src="https://img.shields.io/badge/code-MPL--2.0-0969da"></a>
+  <a href="LICENSES/CC-BY-4.0.txt"><img alt="文档采用 CC BY 4.0" src="https://img.shields.io/badge/docs-CC_BY_4.0-1a7f37"></a>
+</p>
+
 ![在 Chrome 中打开 RustDesk 1.5.5，扩展为 Apple Silicon 推荐 arm64 版 DMG，并将 32 个文件按平台分组。](docs/screenshots/rustdesk-zh.png)
 
 以 [RustDesk 1.5.5](https://github.com/rustdesk/rustdesk/releases/tag/1.5.5) 为例，这个版本有 32 个文件。在 Apple Silicon Mac 上，首个下载按钮直接指向 arm64 版 DMG。展开「浏览文件」，就能看到两个 Mac 版本，也可以切到其他平台。
@@ -113,3 +118,11 @@ npm run build
 - `tests/` 包含 Vitest 单元测试和 DOM 集成测试。
 
 </details>
+
+## 许可与品牌
+
+- **代码** · 扩展、官网代码和构建工具采用 [MPL-2.0](LICENSE)。如果分发修改后的构建产物，请按 MPL-2.0 提供受该协议覆盖的文件源码，包含你的修改，并告诉接收者如何获取。
+- **文档** · 原创文档和官网说明文字采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（[协议全文](LICENSES/CC-BY-4.0.txt)）。引用时请注明作者，附上原文和协议链接，并说明所作改动。例如，“改编自 DipsySu 及贡献者的 [Release Pick for GitHub](https://github.com/DipsySu/release-pick-for-github) 文档，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，已精简示例。”
+- **品牌** · 发布分支版本时，请使用自己的名称、图标和商店介绍。如何注明来源、展示截图和转发官方安装包，请参阅[品牌使用规范](TRADEMARKS.md#品牌使用规范)。
+
+[NOTICE.txt](NOTICE.txt) 列出了授权范围和例外。第三方内容保留原有许可，包括 [uqr](public/uqr.LICENSE.txt) 和 [Octicons、Bootstrap Icons](public/icons.LICENSE.txt) 的 MIT 声明。扩展和官网的发布流程会将这些声明及对应提交的源码链接一起打包。

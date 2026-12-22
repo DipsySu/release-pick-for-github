@@ -1,0 +1,30 @@
+Release Pick for GitHub
+Copyright 2026 DipsySu and contributors
+https://github.com/DipsySu/release-pick-for-github
+
+Code — Mozilla Public License 2.0 (MPL-2.0)
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+This notice covers the project's original software, including the extension,
+UI translations, website code and templates, tests, build scripts and workflows.
+See LICENSE in the repository or LICENSE.txt in a build.
+
+Documentation — Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+This covers the original documentation in both root READMEs, the privacy policy,
+release notes, the brand policy text, the store guide, website explanatory text and the
+project's own contributions to documentation screenshots. Credit DipsySu and
+contributors, link to the project and license, and indicate any changes.
+See LICENSES/CC-BY-4.0.txt in the repository or CC-BY-4.0.txt in a build.
+https://creativecommons.org/licenses/by/4.0/
+
+Brand and third-party materials
+
+The project name, logo, extension icons, promotional artwork and original
+store listing materials are covered separately by TRADEMARKS.md.
+Third-party names, artwork, interfaces, release data and license texts retain
+their own terms. See uqr.LICENSE.txt and icons.LICENSE.txt for the MIT notices
+for uqr, Octicons and Bootstrap Icons (under public/ in the source tree).
