@@ -98,9 +98,9 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.2 release-pick-for-github-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
+Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.3 release-pick-for-github-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
 
-Pushing a stable version tag such as `v0.2.2` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
+Pushing a stable version tag such as `v0.2.3` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 
 The [website](https://dipsysu.github.io/release-pick-for-github/) is in `site/`. Its demo runs the extension's own interface with the file list of one LocalSend release. `npm run site` starts a local preview, and `npm run build:site` writes the pages to `site-dist/`. When a change reaches `main`, the [website workflow](.github/workflows/pages.yml) publishes it on GitHub Pages.
 

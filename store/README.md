@@ -10,7 +10,7 @@
 
 ## Package
 
-从[版本页](https://github.com/DipsySu/release-pick-for-github/releases)下载并上传包含新图标的 `release-pick-for-github-chrome.zip`。v0.2.2 仍使用旧图标，请在新版发布后配套上传本页素材。名称和简介来自安装包，不能在后台修改。
+上传 [v0.2.3 版本页](https://github.com/DipsySu/release-pick-for-github/releases/tag/v0.2.3)中的 `release-pick-for-github-chrome.zip`。名称和简介来自安装包，不能在后台修改。
 
 | 项目 | 内容 |
 | --- | --- |
