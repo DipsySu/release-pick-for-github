@@ -130,7 +130,7 @@ describe('popup platform selection', () => {
     expect(document.querySelector('[data-layout=top]')?.textContent).toBe('置顶卡片');
     expect(document.querySelector('#language-label')?.textContent).toBe('语言');
     expect(document.querySelector('#detected-platform')?.textContent).toBe('已检测到：macOS · Apple Silicon (arm64)');
-    expect(document.querySelector('#enabled-toggle')?.getAttribute('aria-label')).toBe('启用 GitHub Release Pick');
+    expect(document.querySelector('#enabled-toggle')?.getAttribute('aria-label')).toBe('启用 Release Pick for GitHub');
     expect(document.querySelector('#arch-select option')?.textContent).toBe('自动');
     for (const el of document.querySelectorAll('[data-i18n]')) expect(el.textContent?.trim()).toBeTruthy();
   });

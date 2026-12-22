@@ -90,20 +90,21 @@ function blend(dst, r, g, b, a) {
   dst[3] = Math.round(outA * 255);
 }
 
-function renderIcon(size) {
+/** Draws the icon on an area of s × s pixels in the middle of the image. */
+function renderIcon(size, s = size) {
   const buf = Buffer.alloc(size * size * 4);
-  const s = size;
+  const margin = (size - s) / 2;
   const half = s / 2;
   const pad = s * 0.04;
   const radius = s * 0.24;
   const stroke = Math.max(1.15, s * 0.095);
   const aa = Math.max(0.75 / s, 0.008) * s;
 
-  for (let y = 0; y < s; y++) {
-    for (let x = 0; x < s; x++) {
-      const px = x + 0.5;
-      const py = y + 0.5;
-      const idx = (y * s + x) * 4;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const px = x + 0.5 - margin;
+      const py = y + 0.5 - margin;
+      const idx = (y * size + x) * 4;
       const pixel = [0, 0, 0, 0];
 
       // Rounded square background with GitHub blue-emerald subtle vertical gradient
@@ -160,12 +161,14 @@ function renderIcon(size) {
     }
   }
 
-  return encodePNG(s, s, buf);
+  return encodePNG(size, size, buf);
 }
 
 mkdirSync(outDir, { recursive: true });
-for (const size of [16, 32, 48, 128]) {
-  const png = renderIcon(size);
+// The Chrome Web Store asks for a square of 96 px with a transparent margin of 16 px on each side.
+// The square covers 92 % of the area it is drawn on.
+for (const [size, area] of [[16], [32], [48], [128, 96 / 0.92]]) {
+  const png = renderIcon(size, area);
   writeFileSync(resolve(outDir, `icon${size}.png`), png);
   console.log(`Generated icon${size}.png (${png.length} bytes)`);
 }

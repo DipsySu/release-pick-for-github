@@ -6,7 +6,7 @@ export const zhTW: Messages = {
   followBrowser: '跟隨瀏覽器',
   auto: '自動',
   enableExtension: '啟用擴充功能',
-  enableReleasePick: '啟用 GitHub Release Pick',
+  enableReleasePick: '啟用 Release Pick for GitHub',
   detected: (platform) => `已偵測到：${platform}`,
   defaultLayout: '預設版面配置',
   topCard: '置頂卡片',

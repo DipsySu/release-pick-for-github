@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "GitHub Release Pick",
-  "version": "0.2.1",
+  "name": "Release Pick for GitHub",
+  "version": "0.2.2",
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "GitHub Release Pick",
+    "default_title": "Release Pick for GitHub",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

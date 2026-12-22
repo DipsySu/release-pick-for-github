@@ -1,6 +1,6 @@
 <h1 align="center">
-  <img src="public/icons/icon128.png" width="48" height="48" alt=""><br>
-  GitHub Release Pick
+  <img src="public/icons/icon128.png" width="60" height="60" alt=""><br>
+  Release Pick for GitHub
 </h1>
 
 <p align="center">
@@ -10,8 +10,8 @@
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
   &nbsp; | &nbsp;
-  <a href="https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip"><strong>下载 Chrome 扩展 ZIP</strong></a> ·
-  <a href="https://github.com/DipsySu/github-release-pick/releases/latest">版本说明</a>
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><strong>下载 Chrome 扩展 ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">版本说明</a>
 </p>
 
 ![在 Chrome 中打开 RustDesk 1.5.5，扩展为 Apple Silicon 推荐 arm64 版 DMG，并将 32 个文件按平台分组。](docs/screenshots/rustdesk-zh.png)
@@ -20,9 +20,9 @@
 
 ## 安装到 Chrome
 
-1. [下载 `github-release-pick-chrome.zip`](https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip)，解压到一个可以长期保留的文件夹。GitHub 自动生成的 **Source code** 压缩包需要自行构建。
+1. [下载 `github-release-pick-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip)，解压到一个可以长期保留的文件夹。GitHub 自动生成的 **Source code** 压缩包需要自行构建。
 2. 在桌面版 Chrome 地址栏输入 `chrome://extensions`，打开右上角的「开发者模式」。
-3. 点击「加载已解压的扩展程序」，选择解压后直接包含 `manifest.json` 的文件夹。
+3. 点击「加载未打包的扩展程序」，选择解压后直接包含 `manifest.json` 的文件夹。
 4. 打开 [RustDesk 版本列表](https://github.com/rustdesk/rustdesk/releases)，或刷新已打开的 GitHub 标签页。第一个版本上方会出现 **Release Pick** 工具栏。
 
 **更新扩展**时，将新版 ZIP 的内容解压到原文件夹并替换旧文件，在 `chrome://extensions` 中点击扩展卡片上的「重新加载」，然后刷新 GitHub 标签页。
@@ -35,7 +35,7 @@
 | 比较同一版本的不同安装包 | 点击下载按钮旁的箭头，最多可查看两个备选。桌面应用和命令行工具同时匹配时，优先推荐桌面应用。 |
 | 只用稳定版 | 每日构建版和预发布版使用醒目的提示色，点击「最新稳定版」即可切换。 |
 | 搜索文件 | 至少有 5 个文件时显示搜索框。输入文件名片段，或输入完整的分组名，如 `Linux`。按 <kbd>Esc</kbd> 清空搜索并返回原来的分组。 |
-| 校验下载 | 点击 **SHA256** 复制 GitHub 提供的摘要。没有行内摘要但存在配对的校验文件或签名时，点击「校验」可打开对应文件。下载后仍需自行比对摘要或验证签名。 |
+| 校验下载 | 点击 **SHA256** 复制 GitHub 提供的校验值。没有校验值但存在配对的校验文件或签名时，点击「校验」可打开对应文件。下载后仍需自行比对校验值或验证签名。 |
 
 扩展根据文件名和格式判断兼容性。发布者没有标明架构时，建议下载前对照项目说明确认。找不到匹配项时，扩展会自动展开文件列表。校验文件、签名、源码和辅助文件仍可搜索和下载，推荐安装包时会排除这些文件。
 
@@ -46,7 +46,7 @@
 在公开仓库中，展开「浏览文件」即可给其他设备下载，无需切换主推荐平台。自 v0.2.1 起，匹配的推荐下载旁也会直接提供这些操作。
 
 - **Android APK** — 点击文件旁的二维码图标，手机扫码即可打开 GitHub 下载直链。二维码在本机生成，也可以直接复制链接。
-- **Linux** — 点击文件旁的终端图标，复制适用于 Linux 或 WSL 的 `curl` 命令。若 GitHub 提供有效的行内 SHA-256 摘要，命令会在下载成功后用 `sha256sum` 校验文件。请先查看命令，确认当前目录没有同名文件再运行。扩展只复制命令，不会执行。
+- **Linux** — 点击文件旁的终端图标，复制适用于 Linux 或 WSL 的 `curl` 命令。若 GitHub 提供有效的 SHA-256 校验值，命令会在下载成功后用 `sha256sum` 校验文件。请先查看命令，确认当前目录没有同名文件再运行。扩展只复制命令，不会执行。
 
 <details>
 <summary>查看 Chrome 实测截图，了解 LocalSend 扫码下载和 frp 命令复制</summary>
@@ -79,7 +79,7 @@
 
 这个 Manifest V3 扩展的内容脚本只在 `https://github.com/*` 运行。它使用当前 GitHub 登录会话，通过 GitHub 自己的 `/releases/expanded_assets/<tag>` 接口读取文件列表。已有访问权限的私有仓库也适用，无需 API 令牌或额外服务器。自托管的 GitHub 域名不在支持范围内。
 
-扩展使用 `storage` 权限将全局默认设置保存到 `chrome.storage.sync`。仓库名称和固定平台仅保存在本机的 `chrome.storage.local` 中，临时选择只在当前标签页生效。普通版本的文件列表在页面内存中最多缓存 5 分钟，每次重新访问每日构建版时会重新获取。加载或解析失败时，仍能使用 GitHub 原生文件列表。
+扩展使用 `storage` 权限将全局默认设置保存到 `chrome.storage.sync`。仓库名称和固定平台仅保存在本机的 `chrome.storage.local` 中，临时选择只在当前标签页生效。普通版本的文件列表在页面内存中最多缓存 5 分钟，每次重新访问每日构建版时会重新获取。加载或解析失败时，仍能使用 GitHub 原生文件列表。扩展读取、保存和发送的全部内容见[隐私政策](PRIVACY.md#隐私政策)。
 
 ## 构建与测试
 
@@ -92,11 +92,11 @@ npm test
 npm run build
 ```
 
-按上面的安装步骤加载生成的 `dist/` 目录。如需按发布工作流的方式打包，在 Git 仓库中使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。ZIP 内的文件日期取自当前提交，也可以用环境变量 `SOURCE_DATE_EPOCH` 指定。
+按上面的安装步骤加载生成的 `dist/` 目录。如需按发布工作流的方式打包，在 Git 仓库中使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.2 github-release-pick-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。ZIP 内的文件日期取自当前提交，也可以用环境变量 `SOURCE_DATE_EPOCH` 指定。
 
-推送形如 `v0.2.1` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
+推送形如 `v0.2.2` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
 
-本文截图均来自桌面版 Chrome 加载解压后扩展的实测。还可以用 [PowerToys](https://github.com/microsoft/PowerToys/releases) 试折叠长日志，用 [Alacritty](https://github.com/alacritty/alacritty/releases) 试复制摘要，用 [scrcpy](https://github.com/Genymobile/scrcpy/releases) 检查不同架构的文件匹配。
+本文截图均来自桌面版 Chrome 加载解压后扩展的实测。还可以用 [PowerToys](https://github.com/microsoft/PowerToys/releases) 试折叠长日志，用 [Alacritty](https://github.com/alacritty/alacritty/releases) 试复制校验值，用 [scrcpy](https://github.com/Genymobile/scrcpy/releases) 检查不同架构的文件匹配。
 
 <details>
 <summary>项目结构</summary>

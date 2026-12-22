@@ -6,7 +6,7 @@ export const zhCN: Messages = {
   followBrowser: '跟随浏览器',
   auto: '自动',
   enableExtension: '启用扩展',
-  enableReleasePick: '启用 GitHub Release Pick',
+  enableReleasePick: '启用 Release Pick for GitHub',
   detected: (platform) => `已检测到：${platform}`,
   defaultLayout: '默认布局',
   topCard: '置顶卡片',

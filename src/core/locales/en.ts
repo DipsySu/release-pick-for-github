@@ -4,7 +4,7 @@ export const en = {
   followBrowser: 'Use browser language',
   auto: 'Auto',
   enableExtension: 'Enable extension',
-  enableReleasePick: 'Enable GitHub Release Pick',
+  enableReleasePick: 'Enable Release Pick for GitHub',
   detected: (platform: string) => `Detected: ${platform}`,
   defaultLayout: 'Default layout',
   topCard: 'Top Card',

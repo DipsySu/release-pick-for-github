@@ -1,6 +1,6 @@
 <h1 align="center">
-  <img src="public/icons/icon128.png" width="48" height="48" alt=""><br>
-  GitHub Release Pick
+  <img src="public/icons/icon128.png" width="60" height="60" alt=""><br>
+  Release Pick for GitHub
 </h1>
 
 <p align="center">
@@ -10,8 +10,8 @@
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
   &nbsp; | &nbsp;
-  <a href="https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip"><strong>Download Chrome ZIP</strong></a> ·
-  <a href="https://github.com/DipsySu/github-release-pick/releases/latest">Release notes</a>
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><strong>Download Chrome ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">Release notes</a>
 </p>
 
 ![RustDesk 1.5.5 in Chrome. Release Pick recommends the arm64 DMG on Apple Silicon and groups 32 files by platform.](docs/screenshots/rustdesk-en.png)
@@ -20,7 +20,7 @@
 
 ## Install in Chrome
 
-1. [Download `github-release-pick-chrome.zip`](https://github.com/DipsySu/github-release-pick/releases/latest/download/github-release-pick-chrome.zip) and extract it to a folder you can keep. GitHub's **Source code** archives require a separate build.
+1. [Download `github-release-pick-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip) and extract it to a folder you can keep. GitHub's **Source code** archives require a separate build.
 2. Open `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 4. Open [RustDesk Releases](https://github.com/rustdesk/rustdesk/releases) or refresh an existing GitHub tab. Look for **Release Pick** above the first release.
@@ -79,7 +79,7 @@ Try [ImHex v1.38.1](https://github.com/WerWolv/ImHex/releases/tag/v1.38.1) with 
 
 The Manifest V3 content script runs on `https://github.com/*`. It reads release assets from GitHub's own `/releases/expanded_assets/<tag>` endpoint using your existing session, including for private repositories you can access. It needs no API token or separate backend. Self-hosted GitHub domains are outside its scope.
 
-The `storage` permission keeps global defaults in `chrome.storage.sync`. Repository names and their pinned platforms stay in `chrome.storage.local` on this device. Temporary choices stay in the tab. Release file lists are cached in memory for up to five minutes. Nightly builds are checked again on each visit. If the file list fails to load or parse, GitHub's native assets remain available.
+The `storage` permission keeps global defaults in `chrome.storage.sync`. Repository names and their pinned platforms stay in `chrome.storage.local` on this device. Temporary choices stay in the tab. Release file lists are cached in memory for up to five minutes. Nightly builds are checked again on each visit. If the file list fails to load or parse, GitHub's native assets remain available. The [privacy policy](PRIVACY.md) lists everything the extension reads, stores and sends.
 
 ## Build and test
 
@@ -92,9 +92,9 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
+Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.2 github-release-pick-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
 
-Pushing a stable version tag such as `v0.2.1` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
+Pushing a stable version tag such as `v0.2.2` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 
 The screenshots above were captured in desktop Chrome with the unpacked extension. Other useful test cases include [PowerToys](https://github.com/microsoft/PowerToys/releases) for long notes, [Alacritty](https://github.com/alacritty/alacritty/releases) for digest copying, and [scrcpy](https://github.com/Genymobile/scrcpy/releases) for architecture naming.
 

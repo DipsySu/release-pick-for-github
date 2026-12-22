@@ -63,5 +63,5 @@ jobs:
             notes=(--notes-file notes.md)
           fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "GitHub Release Pick $GITHUB_REF_NAME" "${notes[@]}" \
+            --title "Release Pick for GitHub $GITHUB_REF_NAME" "${notes[@]}" \
             github-release-pick-chrome.zip github-release-pick-chrome.zip.sha256
