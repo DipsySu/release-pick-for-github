@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 560" width="1400" height="560">
+  <!-- promo-marquee.png shows all of this. promo-small.png is the middle, x 260 to 1140, at half the size. -->
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d9bf0" />
+      <stop offset="0.5" stop-color="#0f62cc" />
+      <stop offset="1" stop-color="#07317f" />
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1891e6" />
+      <stop offset="1" stop-color="#0b4aaf" />
+    </linearGradient>
+    <linearGradient id="button" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34c471" />
+      <stop offset="1" stop-color="#178a45" />
+    </linearGradient>
+    <radialGradient id="focus" cx="700" cy="280" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.85" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0.25" />
+    </radialGradient>
+    <mask id="fade"><rect width="1400" height="560" fill="url(#focus)" /></mask>
+    <filter id="shadow" x="-10%" y="-25%" width="120%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#031a47" flood-opacity="0.55" />
+    </filter>
+
+    <!-- One of the other files: symbol, name, details and size. -->
+    <g id="long" fill="#fff">
+      <rect width="640" height="68" rx="18" fill-opacity="0.15" />
+      <rect x="18" y="16" width="36" height="36" rx="10" fill-opacity="0.38" />
+      <rect x="74" y="18" width="300" height="13" rx="6.5" fill-opacity="0.55" />
+      <rect x="74" y="41" width="150" height="9" rx="4.5" fill-opacity="0.3" />
+      <rect x="546" y="21" width="74" height="26" rx="13" fill-opacity="0.24" />
+    </g>
+    <g id="short" fill="#fff">
+      <rect width="640" height="68" rx="18" fill-opacity="0.15" />
+      <rect x="18" y="16" width="36" height="36" rx="10" fill-opacity="0.38" />
+      <rect x="74" y="18" width="214" height="13" rx="6.5" fill-opacity="0.55" />
+      <rect x="74" y="41" width="112" height="9" rx="4.5" fill-opacity="0.3" />
+      <rect x="546" y="21" width="74" height="26" rx="13" fill-opacity="0.24" />
+    </g>
+  </defs>
+
+  <rect width="1400" height="560" fill="url(#background)" />
+
+  <g mask="url(#fade)">
+    <use href="#short" x="380" y="-62" />
+    <use href="#long" x="380" y="22" />
+    <use href="#short" x="380" y="106" />
+    <use href="#long" x="380" y="386" />
+    <use href="#short" x="380" y="470" />
+
+    <use href="#long" x="-344" y="-20" />
+    <use href="#short" x="-344" y="64" />
+    <use href="#long" x="-344" y="148" />
+    <use href="#short" x="-344" y="232" />
+    <use href="#long" x="-344" y="316" />
+    <use href="#short" x="-344" y="400" />
+    <use href="#long" x="-344" y="484" />
+
+    <use href="#short" x="1104" y="-20" />
+    <use href="#long" x="1104" y="64" />
+    <use href="#short" x="1104" y="148" />
+    <use href="#long" x="1104" y="232" />
+    <use href="#short" x="1104" y="316" />
+    <use href="#long" x="1104" y="400" />
+    <use href="#short" x="1104" y="484" />
+  </g>
+
+  <!-- The file that fits. -->
+  <g transform="translate(330 192)">
+    <rect width="740" height="176" rx="34" fill="#fff" filter="url(#shadow)" />
+    <g transform="translate(28 24) scale(128)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0.04" y="0.04" width="0.92" height="0.92" rx="0.24" fill="url(#badge)" stroke="none" />
+      <path d="M.5.22V.58M.32.43.5.59.68.43" stroke-width="0.095" />
+      <path d="M.24.65V.74H.76V.65" stroke-width="0.0912" />
+      <circle cx="0.74" cy="0.26" r="0.105" fill="#3fe082" stroke="none" />
+    </g>
+    <rect x="186" y="58" width="260" height="24" rx="12" fill="#0c2f66" />
+    <rect x="186" y="100" width="168" height="16" rx="8" fill="#0c2f66" fill-opacity="0.35" />
+    <rect x="506" y="36" width="198" height="104" rx="26" fill="url(#button)" />
+    <path d="M605 60V104M583 84l22 22 22-22M573 118h64" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

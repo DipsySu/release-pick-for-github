@@ -105,6 +105,7 @@ npm run build
 - `src/content/` 管理页面导航、工具栏、下载卡片和仓库侧栏。
 - `src/popup/` 是扩展设置面板。
 - `src/core/locales/` 存放界面翻译，`public/_locales/` 存放 Chrome 扩展清单的翻译。
+- `store/` 存放 Chrome 应用商店的文案和图片。
 - `tests/` 包含 Vitest 单元测试和 DOM 集成测试。
 
 </details>

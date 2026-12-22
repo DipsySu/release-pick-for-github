@@ -105,6 +105,7 @@ The screenshots above were captured in desktop Chrome with the unpacked extensio
 - `src/content/` manages navigation, the toolbar, release cards and the repository sidebar.
 - `src/popup/` contains the settings UI.
 - `src/core/locales/` contains UI translations. `public/_locales/` localizes the Chrome manifest.
+- `store/` contains the texts and images for the Chrome Web Store.
 - `tests/` contains Vitest unit tests and DOM integration tests.
 
 </details>
