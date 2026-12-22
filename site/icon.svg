@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1891e6" />
-      <stop offset="1" stop-color="#0b4aaf" />
-    </linearGradient>
-  </defs>
-  <g transform="translate(-4 -4) scale(108)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="0.04" y="0.04" width="0.92" height="0.92" rx="0.24" fill="url(#badge)" stroke="none" />
-    <path d="M.5.22V.58M.32.43.5.59.68.43" stroke-width="0.095" />
-    <path d="M.24.65V.74H.76V.65" stroke-width="0.0912" />
-    <circle cx="0.74" cy="0.26" r="0.105" fill="#3fe082" stroke="none" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" aria-hidden="true">
+  <rect width="1254" height="1254" rx="264" fill="#ffefd9"/>
+  <path fill="#15121c" fill-rule="evenodd" d="M0 264Q0 184 44 118C241 205 273 395 332 595S517 944 708 919C872 897 977 777 967 613C959 477 853 370 778 428C744 455 697 410 737 366C858 232 1117 377 1117 626C1117 900 917 1104 648 1104C365 1104 230 907 150 676C103 542 75 414 0 347Z
+    M221 765a62 64 0 1 0 124 0a62 64 0 1 0-124 0M327 902a47 49 0 1 0 94 0a47 49 0 1 0-94 0"/>
+  <g class="rp-parcel">
+    <path fill="#ff6208" d="M425 553Q425 532 443 519L627 407Q643 395 665 405L879 507Q900 520 900 545V737Q900 754 883 766L707 874Q698 881 630 879L449 774L425 759Z"/>
+    <path fill="#ba3904" d="M728 599L891 518Q900 529 900 545V737Q900 754 883 766L707 874L697 878L728 849Z"/>
+    <path fill="#ff8018" d="M428 536L445 517L627 407Q643 395 665 405L879 507L892 519L728 599Z"/>
+    <path fill="#15121c" d="M457 511L575 438L879 507L783 579Z"/>
+    <path class="rp-stripes" fill="#ff8018" d="M495 507L589 452L645 464L554 520ZM603 529L695 476L754 489L667 543ZM710 552L788 496L848 510L779 567Z"/>
+    <path fill="#15121c" d="M540 610H614V699H672L578 809L484 699H540Z"/>
   </g>
 </svg>

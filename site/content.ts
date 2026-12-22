@@ -41,8 +41,9 @@ const parts: Record<string, (value: string) => string> = {
 };
 
 /** Replaces comments such as `<!-- fill:icon download -->` when the pages are built. */
-export function fillPage(html: string): string {
+export function fillPage(html: string, specimen = ''): string {
   return html.replace(/<!--\s*fill:(\w+)\s*(.*?)\s*-->/g, (_comment, part: string, value: string) => {
+    if (part === 'specimen') return specimen;
     if (!Object.hasOwn(parts, part)) throw new Error(`Cannot fill "${part}"`);
     return parts[part](value);
   });

@@ -12,6 +12,24 @@ import { files, repo } from './content';
 const m = getMessages(document.documentElement.lang as Language);
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 
+// Hover is handled by CSS. A tap or keyboard activation gets a brief peek too.
+for (const button of document.querySelectorAll<HTMLButtonElement>('.specimen')) {
+  let timer: number | undefined;
+  const close = () => {
+    window.clearTimeout(timer);
+    button.classList.remove('peeking');
+  };
+  button.addEventListener('click', () => {
+    close();
+    button.classList.add('peeking');
+    timer = window.setTimeout(close, 1800);
+  });
+  button.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') close();
+  });
+  button.addEventListener('blur', close);
+}
+
 // The extension saves pinned platforms in its own storage. This page has none, so a pin lasts until it is reloaded.
 const forget = async () => {};
 const page = globalThis as unknown as { chrome?: object };
@@ -28,14 +46,20 @@ async function visitor(): Promise<PlatformInfo> {
 const wall = $('.wall');
 const names = [...wall.querySelectorAll('li')];
 
-/** Marks each name in the list at the top of the page: the pick, others for the same system, and the rest. */
+/** Keep the suggested file in view without scrolling the page or moving focus. */
+function centerPick() {
+  const marked = wall.querySelector<HTMLElement>('[data-fate=pick]');
+  wall.scrollTop = marked ? marked.offsetTop - (wall.clientHeight - marked.offsetHeight) / 2 : 0;
+}
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(centerPick).observe(wall);
+
 function markNames({ all, recommended: [pick] }: OrganizedAssets, target: PlatformInfo) {
   const system = platformName(target, m);
   names.forEach((item, index) => {
     const file = all.find(({ name }) => name === files[index].name)!; // The browser may have translated the text on the page.
     item.dataset.fate = file === pick ? 'pick' : file.os === target.os && !file.isSource ? 'close' : 'out';
-    item.style.setProperty('--turn', String(index));
   });
+  centerPick();
   $('#legend-pick').hidden = !pick;
   $('#legend-none').hidden = !!pick;
   $('#legend-file').textContent = pick?.name ?? '';
@@ -77,8 +101,6 @@ async function startDemo() {
   demo.querySelector('.demo-title')!.before(toolbar);
   demo.append(panel);
   show();
-  // Later changes should not wait for the first look at the full list.
-  setTimeout(() => wall.classList.add('seen'), 2500);
 
   // Nobody who tries the buttons should end up with a copy of LocalSend.
   const clicked = $('#demo-clicked');

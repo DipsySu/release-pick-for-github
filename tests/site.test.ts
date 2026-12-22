@@ -3,6 +3,8 @@ import { renderSVG } from 'uqr';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import english from '../site/index.html?raw';
 import chinese from '../site/zh/index.html?raw';
+import brand from '../site/icon.svg?raw';
+import peek from '../site/peek.svg?raw';
 import releaseWorkflow from '../.github/workflows/release.yml?raw';
 import packageJson from '../package.json';
 import { fillPage, files, repo, tag } from '../site/content';
@@ -10,7 +12,7 @@ import { organizeAssets } from '../src/core/classifier';
 import { createDownloadCommand } from '../src/core/download-command';
 import { getMessages } from '../src/core/i18n';
 
-const parse = (html: string) => new DOMParser().parseFromString(fillPage(html), 'text/html');
+const parse = (html: string) => new DOMParser().parseFromString(fillPage(html, brand + peek), 'text/html');
 const pages = [
   { language: 'en', html: english, folder: '/' },
   { language: 'zh-CN', html: chinese, folder: '/zh/' },
@@ -42,6 +44,18 @@ describe('website content', () => {
     expect(texts(page, '.states small').filter(Boolean)).toEqual([getMessages(language).temporary]);
     expect(page.querySelector('.try b:last-child')!.textContent).toBe(getMessages(language).browse);
     expect(page.querySelector('.split b')!.textContent).toBe(getMessages(language).native);
+  });
+
+  it.each(pages)('keeps the $language favicon static and exposes both interactive icons as buttons', ({ html }) => {
+    const page = parse(html);
+    expect(page.querySelector('link[rel=icon]')?.getAttribute('href')).toMatch(/\/icon\.svg$/);
+    for (const place of ['.brand', '.inspection']) {
+      const button = page.querySelector(`${place} button.specimen[type=button]`)!;
+      expect(button.getAttribute('aria-label')).toBeTruthy();
+      expect(button.querySelector('svg .rp-parcel')).not.toBeNull();
+      expect(button.querySelector('.rp-peek .rp-lid')).not.toBeNull();
+      expect(button.querySelector('.rp-peek .rp-eye')).not.toBeNull();
+    }
   });
 
   it('shows the files that the extension picks for the other devices', () => {
@@ -131,6 +145,30 @@ describe('website demo', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.replaceChildren();
+  });
+
+  it('briefly opens one package on tap, restarts on a second tap and closes on blur', async () => {
+    await open(english, windows);
+    expect(document.querySelector('.grp-toolbar .rp-peek')).toBeNull();
+    const box = $('.inspection .specimen');
+    vi.useFakeTimers();
+    try {
+      box.click();
+      expect(box.classList.contains('peeking')).toBe(true);
+      expect($('.brand .specimen').classList.contains('peeking')).toBe(false);
+      vi.advanceTimersByTime(1000);
+      box.click();
+      vi.advanceTimersByTime(1000);
+      expect(box.classList.contains('peeking')).toBe(true);
+      vi.advanceTimersByTime(800);
+      expect(box.classList.contains('peeking')).toBe(false);
+      box.focus();
+      box.click();
+      box.blur();
+      expect(box.classList.contains('peeking')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('marks the file for the visitor and follows the platform menu', async () => {
@@ -257,6 +295,8 @@ describe('website demo', () => {
     expect($('.grp-rec-controls .grp-qr')).not.toBeNull();
     await choose('linux', 'x64');
     expect($('.grp-rec-controls .grp-qr')).toBeNull();
-    expect($('.grp-rec-controls [aria-label^="Copy curl command"]')).not.toBeNull();
+    expect($('.grp-rec-controls .grp-curl').getAttribute('aria-label')).toBe(
+      getMessages('en').copyCheckedCommand(`LocalSend-${tag.slice(1)}-linux-x86-64.AppImage`)
+    );
   });
 });

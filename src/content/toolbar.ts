@@ -1,3 +1,4 @@
+import brandIcon from '../../site/icon.svg?raw';
 import type { PlatformAction, PlatformHandler, PlatformState } from '../core/repo-platform';
 import type { Arch, LayoutMode, OS, PlatformInfo, Settings } from '../types';
 import { getArchLabel, getOsLabel, normalizeArchitectureOverride, PLATFORM_ARCHITECTURES, type SupportedOS } from '../core/platform';
@@ -95,7 +96,7 @@ export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m:
   bar.lang = m.lang;
   const brand = document.createElement('span');
   brand.className = 'grp-brand';
-  brand.innerHTML = ICONS.spark + '<span>Release Pick</span>';
+  brand.innerHTML = brandIcon + '<span>Release Pick</span>';
   const layouts = document.createElement('div');
   layouts.className = 'grp-segmented';
   layouts.setAttribute('role', 'group');

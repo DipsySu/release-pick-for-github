@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" class="rp-peek" aria-hidden="true">
+  <!-- The site swaps only the parcel. Coordinates match the static icon. -->
+  <path fill="#e85306" d="M449 610L872 595V742Q872 759 855 769L678 875Q664 884 648 874L465 772Q449 764 449 748Z"/>
+  <path fill="#b83703" d="M665 700L872 595V742Q872 759 855 769L678 875L665 879Z"/>
+  <path fill="#15121c" d="M449 610L642 508L872 595L665 703Z"/>
+  <g class="rp-eye">
+    <path fill="#ffefd9" d="M651 648Q703 603 763 635Q714 688 651 648Z"/>
+    <circle fill="#15121c" cx="707" cy="643" r="16"/>
+  </g>
+  <g class="rp-lid">
+    <path fill="#f45b07" d="M453 634Q453 619 468 612L647 518Q662 510 677 518L862 604Q875 610 875 622V654L622 742Q611 746 600 741L453 677Z"/>
+    <path fill="#b83703" d="M613 703L875 611V654L622 742L613 744Z"/>
+    <path fill="#ffefd9" d="M509 683V664Q509 649 523 641L725 540L780 566L575 671Q562 678 562 693V790L509 767Z"/>
+  </g>
+</svg>

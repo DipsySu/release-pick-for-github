@@ -65,6 +65,8 @@ describe('RepoSidebarController', () => {
 
     const card = document.querySelector<HTMLElement>('#target-release-section .grp-sidebar-pick');
     expect(card).not.toBeNull();
+    expect(card?.querySelector('.grp-sidebar-pick-label svg .rp-parcel')).not.toBeNull();
+    expect(card?.querySelector('.rp-eye')).toBeNull();
     expect(document.querySelector('#other-release-section .grp-sidebar-pick')).toBeNull();
     expect(card?.querySelector<HTMLAnchorElement>('.grp-sidebar-pick-btn')?.getAttribute('href')).toBe(
       '/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64.dmg'

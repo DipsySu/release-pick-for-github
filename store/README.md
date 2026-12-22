@@ -1,6 +1,6 @@
 # Chrome 应用商店上架材料
 
-对应版本 v0.2.2。内容按[开发者后台](https://chrome.google.com/webstore/devconsole)的页面顺序排列，代码块中的文字可以直接复制。
+内容按[开发者后台](https://chrome.google.com/webstore/devconsole)的页面顺序排列，代码块中的文字可以直接复制。
 
 ## 准备
 
@@ -10,7 +10,7 @@
 
 ## Package
 
-上传 [v0.2.2 版本页](https://github.com/DipsySu/release-pick-for-github/releases/tag/v0.2.2)中的 `release-pick-for-github-chrome.zip`。名称和简介来自安装包，不能在后台修改。
+从[版本页](https://github.com/DipsySu/release-pick-for-github/releases)下载并上传包含新图标的 `release-pick-for-github-chrome.zip`。v0.2.2 仍使用旧图标，请在新版发布后配套上传本页素材。名称和简介来自安装包，不能在后台修改。
 
 | 项目 | 内容 |
 | --- | --- |
@@ -178,7 +178,8 @@ No account or sign-in is needed.
 
 - `1-recommendation.png` 和 `3-settings.png` 是扩展界面在 Chrome 中的实际渲染，另加了背景。文件名和大小取自 LocalSend v1.19.1。
 - `2-scan.png` 裁自 GitHub 页面的真实截图。
-- 两张宣传图由 [`promo.svg`](promo.svg) 导出。
+- 静态图标以 [`site/icon.svg`](../site/icon.svg) 为母版。在仓库根目录运行 `npm run icons` 可生成四个尺寸的 PNG，运行 `npm run check:icons` 可检查它们是否同步。睁眼彩蛋只在官网出现。
+- 运行 `node scripts/render-promo.mjs`，用本机 Chrome 从 [`promo.svg`](promo.svg) 导出两张宣传图，同时生成官网的中英文分享图。默认使用 macOS 的 Chrome，其他环境可设置 `CHROME_BIN` 指向 Chrome 可执行文件。
 
 ## 授权范围
 

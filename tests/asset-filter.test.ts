@@ -23,7 +23,7 @@ const matching = (tab: Tab, query: string) =>
   groupItems(tab).filter((a) => a.name.toLowerCase().includes(query.toLowerCase()));
 const labels: Record<GroupKey, string> = {
   macos: 'macOS', windows: 'Windows', linux: 'Linux', android: 'Android', ios: 'iOS',
-  meta: 'Checksums & Source', other: 'Other',
+  meta: 'Checksums & source', other: 'Other',
 };
 
 function mount(initial: Tab) {

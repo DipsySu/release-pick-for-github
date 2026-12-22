@@ -37,9 +37,9 @@
 
 | What you want to do | How to do it |
 | --- | --- |
-| Download for another device | Pick an OS and architecture in the toolbar, for example **Windows · x64**. A temporary choice, marked **This visit**, lasts until you reload or leave the repository. Choose **Auto** to use the detected system. |
+| Download for another device | Pick an OS and architecture in the toolbar, for example **Windows · x64**. A temporary choice, marked **Temp**, lasts until you reload or leave the repository. Choose **Auto** to use the detected system. |
 | Compare builds | The arrow beside the download button shows up to two alternatives. When the desktop app and CLI both match, the desktop app takes priority. |
-| Avoid preview builds | Nightly and pre-release cards use a distinct button and link to the **Latest stable release**. |
+| Avoid preview builds | Nightly and pre-release cards use a distinct button and link to the most recent stable version via **Latest stable**. |
 | Find a file | With five or more files, search by filename or enter a full group name such as `Linux`. Press <kbd>Esc</kbd> to clear the query and restore the previous tab. |
 | Check a download | **SHA256** copies the digest GitHub displays. When a paired checksum or signature is available instead, **Verify** opens that file. You still need to compare the downloaded file or verify its signature yourself. |
 
@@ -47,7 +47,7 @@ Release Pick infers compatibility from filenames and formats. Check the filename
 
 ### Download for another device (v0.2.0)
 
-Set your usual OS and architecture in the extension popup. To always get Linux builds for [frp](https://github.com/fatedier/frp/releases), choose **Linux · x64** in the toolbar, reopen the menu and choose **Pin this platform for this repository**. The pin applies to Releases and the sidebar. You can try another platform temporarily, return to the pin or unpin it to use your default again.
+Set your usual OS and architecture in the extension popup. To always get Linux builds for [frp](https://github.com/fatedier/frp/releases), choose **Linux · x64** in the toolbar, reopen the menu and choose **Pin to this repo**. The pin applies to Releases and the sidebar. You can try another platform temporarily, return to the pin or unpin it to use your default again.
 
 On public repositories, these actions appear inside **Browse files** without changing your preferred platform. Since v0.2.1, they also appear on matching recommended downloads.
 
@@ -113,7 +113,7 @@ The screenshots above were captured in desktop Chrome with the unpacked extensio
 - `src/content/` manages navigation, the toolbar, release cards and the repository sidebar.
 - `src/popup/` contains the settings UI.
 - `src/core/locales/` contains UI translations. `public/_locales/` localizes the Chrome manifest.
-- `site/` contains the website. It is not part of the extension.
+- `site/` contains the website. The extension shares its static logo, [`site/icon.svg`](site/icon.svg). Only the website loads the hidden eye in `site/peek.svg`.
 - `store/` contains the texts and images for the Chrome Web Store.
 - `tests/` contains Vitest unit tests and DOM integration tests.
 

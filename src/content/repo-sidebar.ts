@@ -1,3 +1,4 @@
+import brandIcon from '../../site/icon.svg?raw';
 import type { PlatformInfo, Settings } from '../types';
 import { organizeAssets } from '../core/classifier';
 import { fetchExpandedAssets } from '../core/fetcher';
@@ -122,7 +123,7 @@ export class RepoSidebarController {
 
         const label = document.createElement('div');
         label.className = 'grp-sidebar-pick-label';
-        label.innerHTML = ICONS.spark;
+        label.innerHTML = brandIcon;
         const caption = document.createElement('span');
         label.append(caption);
         card.appendChild(label);

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fillPage } from './site/content';
 import { licenseAssets } from './vite.licenses';
@@ -8,7 +9,17 @@ export default defineConfig({
   root: resolve(__dirname, 'site'),
   base: './',
   plugins: [
-    { name: 'website', transformIndexHtml: { order: 'pre', handler: fillPage } },
+    {
+      name: 'website',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html) {
+          // The moving parts live on the website only, never in the extension.
+          const artwork = ['icon.svg', 'peek.svg'].map((name) => readFileSync(resolve(__dirname, 'site', name), 'utf8'));
+          return fillPage(html, artwork.join(''));
+        },
+      },
+    },
     licenseAssets('website'),
   ],
   server: { fs: { allow: [__dirname] } },

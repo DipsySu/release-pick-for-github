@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Release Pick for GitHub：在 GitHub 版本页找到适合你电脑的文件</title>
   <meta name="description" content="一款 Chrome 扩展，在 GitHub 版本页找出适合你的系统和处理器架构的文件，把下载按钮放到最上面。">
-  <meta name="theme-color" content="#0b4aaf" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a3579" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffefd9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18161c" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://dipsysu.github.io/release-pick-for-github/zh/">
   <link rel="alternate" hreflang="en" href="https://dipsysu.github.io/release-pick-for-github/">
   <link rel="alternate" hreflang="zh-CN" href="https://dipsysu.github.io/release-pick-for-github/zh/">
@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://dipsysu.github.io/release-pick-for-github/social-zh.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="一长串文件名，其中一个被标出，配文：25 个文件，你只需要一个。">
+  <meta property="og:image:alt" content="黑色触手托着橙色安装包，旁边的文件列表高亮了 LocalSend-1.19.1.dmg。25 个文件，你只需要一个。">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
@@ -30,7 +30,7 @@
 
   <header class="top">
     <div class="wrap">
-      <p class="brand"><img src="../icon.svg" width="34" height="34" alt="">Release Pick for GitHub</p>
+      <p class="brand"><button type="button" class="specimen" aria-label="偷看一下箱子里有什么"><!-- fill:specimen --></button>Release Pick for GitHub</p>
       <nav aria-label="主导航">
         <a href="#install">安装</a>
         <a href="https://github.com/DipsySu/release-pick-for-github">源代码</a>
@@ -41,37 +41,43 @@
 
   <main id="main">
     <section class="hero">
-      <div class="wrap">
-        <ul class="wall" aria-hidden="true">
-          <!-- fill:files -->
-        </ul>
-        <p class="legend">
-          <span role="status">
-            <span id="legend-pick" hidden><span class="dot"></span>适合 <b data-system></b><span class="unseen">：<span id="legend-file"></span></span></span>
-            <span id="legend-none" hidden>没有适合 <b data-system></b> 的文件</span>
-          </span>
-          <span>LocalSend 1.19.1 的全部文件，顺序与 GitHub 相同</span>
-        </p>
-
-        <h1><span>25 个文件，</span><span>你只需要一个</span></h1>
-        <div class="pitch">
-          <p>更新日志写得又长、附件又多，每次下包都要来回翻半天。Release Pick 是个 <span class="whole">Chrome 扩展</span>，把适合你电脑的那个包直接放到最上面，太长的日志也会先折起来。</p>
+      <div class="wrap lead">
+        <div class="intro">
+          <h1><span>25 个文件，</span><span>你只需要一个</span></h1>
+          <p>下载软件，不用先翻完几屏更新日志。Release Pick 会把适合你电脑的安装包放在每个版本的最上面，太长的日志也会先折起来。</p>
           <div class="actions">
             <a class="button" id="get" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->下载 Chrome 扩展</a>
             <p>免费，支持电脑版 Chrome。<a href="#install">怎么安装</a></p>
           </div>
         </div>
-        <p class="try"><b>直接点着试试。</b>切个系统，上面的高亮会跟着动，也能点开<b>浏览文件</b>。</p>
+        <div class="inspection">
+          <button type="button" class="specimen" aria-label="偷看一下箱子里有什么"><!-- fill:specimen --></button>
+        </div>
       </div>
 
       <div class="stage">
         <div class="wrap">
-          <section class="demo" id="demo" aria-label="在线演示">
-            <p class="demo-title">LocalSend <b>v1.19.1</b></p>
-            <noscript><img src="../../docs/screenshots/localsend-zh.png" width="1385" height="1101" alt="GitHub 版本页上的 Release Pick，在 Mac 上推荐 DMG 文件。"></noscript>
-          </section>
+          <p class="try"><b>在线演示</b> 切换系统，看看推荐的安装包怎么变。也可以点开<b>浏览文件</b>。</p>
+          <div class="preview">
+            <div class="inventory">
+              <p class="legend">
+                <span>LocalSend 1.19.1</span>
+                <span role="status">
+                  <span id="legend-pick" hidden><span class="dot"></span>适合 <b data-system></b><span class="unseen">：<span id="legend-file"></span></span></span>
+                  <span id="legend-none" hidden>没有适合 <b data-system></b> 的文件</span>
+                </span>
+              </p>
+              <ul class="wall" aria-label="按 GitHub 原顺序排列的 LocalSend 文件" tabindex="0">
+                <!-- fill:files -->
+              </ul>
+            </div>
+            <section class="demo" id="demo" aria-label="在线演示">
+              <p class="demo-title">LocalSend <b>v1.19.1</b></p>
+              <noscript><img src="../../docs/screenshots/localsend-zh.png" width="1385" height="1101" alt="GitHub 版本页上的 Release Pick，在 Mac 上推荐 DMG 文件。"></noscript>
+            </section>
+          </div>
           <div class="demo-note">
-            <p>上面就是扩展的真实界面，数据取自 LocalSend。</p>
+            <p>演示使用扩展的真实界面和 LocalSend 的文件列表。这里的下载按钮不会下载文件。</p>
             <p id="demo-clicked" role="status" data-text="这里只是演示。真在 GitHub 上点，会直接下载 {file}。"></p>
           </div>
         </div>

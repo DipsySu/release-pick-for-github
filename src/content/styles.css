@@ -48,7 +48,7 @@
   background: var(--grp-bg);
 }
 .grp-brand { font-weight: 600; white-space: nowrap; }
-.grp-brand svg { color: var(--grp-accent); width: 16px; height: 16px; }
+.grp-brand svg, .grp-sidebar-pick-label svg { width: 20px; height: 20px; border-radius: 5px; flex: none; }
 .grp-toolbar-right { margin-left: auto; gap: 12px; }
 .grp-toolbar .grp-platform-toggle, .grp-segmented, .grp-toolbar .grp-options, .grp-panel .grp-icon-btn {
   background: var(--grp-subtle);

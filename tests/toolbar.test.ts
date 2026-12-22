@@ -13,6 +13,14 @@ afterEach(() => {
 });
 
 describe('release toolbar', () => {
+  it('renders the compact static brand icon', () => {
+    const bar = createToolbar(mac, false);
+    const icon = bar.querySelector<SVGElement>('.grp-brand svg')!;
+    expect(icon.querySelector('.rp-parcel')).not.toBeNull();
+    expect(icon.querySelector('.rp-eye')).toBeNull();
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('selects a temporary platform without changing the global default', () => {
     const apply = vi.fn().mockResolvedValue(undefined);
     const bar = createToolbar(mac, false, getMessages('en'), apply);
@@ -124,8 +132,8 @@ describe('release toolbar', () => {
 
     expect(bar.lang).toBe('zh-CN');
     expect(bar.querySelector('[data-layout=top]')?.textContent).toContain('置顶卡片');
-    expect(bar.querySelector('[data-layout=split]')?.textContent).toContain('分栏视图');
-    expect(bar.querySelector('.grp-platform-toggle')?.getAttribute('aria-label')).toBe('目标平台，macOS · Apple Silicon');
+    expect(bar.querySelector('[data-layout=split]')?.textContent).toContain('分栏');
+    expect(bar.querySelector('.grp-platform-toggle')?.getAttribute('aria-label')).toBe('目标平台：macOS · Apple Silicon');
     expect(bar.querySelector('.grp-options')?.getAttribute('aria-label')).toBe('Release Pick 设置');
   });
 });

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Release Pick for GitHub: the right download for your computer</title>
   <meta name="description" content="A Chrome extension that finds the file for your operating system and CPU on GitHub release pages and puts its download button at the top.">
-  <meta name="theme-color" content="#0b4aaf" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a3579" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffefd9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18161c" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://dipsysu.github.io/release-pick-for-github/">
   <link rel="alternate" hreflang="en" href="https://dipsysu.github.io/release-pick-for-github/">
   <link rel="alternate" hreflang="zh-CN" href="https://dipsysu.github.io/release-pick-for-github/zh/">
@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://dipsysu.github.io/release-pick-for-github/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A long list of file names with one of them marked, and the words: 25 files. You need one.">
+  <meta property="og:image:alt" content="A black tentacle holds an orange package beside a file list with LocalSend-1.19.1.dmg highlighted. 25 files. You need one.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
@@ -30,7 +30,7 @@
 
   <header class="top">
     <div class="wrap">
-      <p class="brand"><img src="./icon.svg" width="34" height="34" alt="">Release Pick for GitHub</p>
+      <p class="brand"><button type="button" class="specimen" aria-label="Peek inside the package"><!-- fill:specimen --></button>Release Pick for GitHub</p>
       <nav aria-label="Main">
         <a href="#install">Install</a>
         <a href="https://github.com/DipsySu/release-pick-for-github">Source code</a>
@@ -41,37 +41,43 @@
 
   <main id="main">
     <section class="hero">
-      <div class="wrap">
-        <ul class="wall" aria-hidden="true">
-          <!-- fill:files -->
-        </ul>
-        <p class="legend">
-          <span role="status">
-            <span id="legend-pick" hidden><span class="dot"></span>For <b data-system></b><span class="unseen">: <span id="legend-file"></span></span></span>
-            <span id="legend-none" hidden>Nothing for <b data-system></b></span>
-          </span>
-          <span>All files of LocalSend 1.19.1, in GitHub’s order</span>
-        </p>
-
-        <h1><span>25 files.</span> <span>You need one.</span></h1>
-        <div class="pitch">
-          <p>Between endless release notes and dozens of builds, grabbing a GitHub release takes way too much scrolling. Release Pick is a <span class="whole">Chrome extension</span> that puts your download at the top and folds long notes out of the way.</p>
+      <div class="wrap lead">
+        <div class="intro">
+          <h1><span>25 files.</span> <span>You need one.</span></h1>
+          <p>Skip the scroll through long release notes. Release Pick puts the right download for your system at the top of each GitHub release and folds long notes away.</p>
           <div class="actions">
             <a class="button" id="get" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->Download for Chrome</a>
-            <p>Free, for Chrome on a computer. <a href="#install">How to install</a></p>
+            <p>Free Chrome extension for desktop. <a href="#install">How to install</a></p>
           </div>
         </div>
-        <p class="try"><b>Try it here.</b> Choose another system and the mark above moves with it, or open <b>Browse files</b>.</p>
+        <div class="inspection">
+          <button type="button" class="specimen" aria-label="Peek inside the package"><!-- fill:specimen --></button>
+        </div>
       </div>
 
       <div class="stage">
         <div class="wrap">
-          <section class="demo" id="demo" aria-label="Live demo">
-            <p class="demo-title">LocalSend <b>v1.19.1</b></p>
-            <noscript><img src="../docs/screenshots/localsend-en.png" width="1385" height="1101" alt="Release Pick on a GitHub release page. It recommends the DMG file on a Mac."></noscript>
-          </section>
+          <p class="try"><b>Try it here.</b> Switch systems to see the pick change, or open <b>Browse files</b>.</p>
+          <div class="preview">
+            <div class="inventory">
+              <p class="legend">
+                <span>LocalSend 1.19.1</span>
+                <span role="status">
+                  <span id="legend-pick" hidden><span class="dot"></span>For <b data-system></b><span class="unseen">: <span id="legend-file"></span></span></span>
+                  <span id="legend-none" hidden>Nothing for <b data-system></b></span>
+                </span>
+              </p>
+              <ul class="wall" aria-label="LocalSend release files in GitHub order" tabindex="0">
+                <!-- fill:files -->
+              </ul>
+            </div>
+            <section class="demo" id="demo" aria-label="Live demo">
+              <p class="demo-title">LocalSend <b>v1.19.1</b></p>
+              <noscript><img src="../docs/screenshots/localsend-en.png" width="1385" height="1101" alt="Release Pick on a GitHub release page. It recommends the DMG file on a Mac."></noscript>
+            </section>
+          </div>
           <div class="demo-note">
-            <p>This is the extension’s own interface with LocalSend’s file list.</p>
+            <p>The demo runs the extension’s interface with LocalSend’s release files. Downloads are disabled here.</p>
             <p id="demo-clicked" role="status" data-text="This is only a demo. On GitHub, the link downloads {file}."></p>
           </div>
         </div>

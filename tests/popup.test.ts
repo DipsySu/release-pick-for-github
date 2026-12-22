@@ -68,6 +68,14 @@ describe('popup platform selection', () => {
     vi.unstubAllGlobals();
   });
 
+  it('uses the generated 48 px brand icon without exposing decorative text', () => {
+    const icon = document.querySelector<HTMLImageElement>('.brand-icon')!;
+    expect(icon.getAttribute('src')).toBe('./icons/icon48.png');
+    expect(icon.width).toBe(24);
+    expect(icon.height).toBe(24);
+    expect(icon.alt).toBe('');
+  });
+
   it('changes Android armv7 to macOS with an Auto architecture in one saved setting', async () => {
     await import('../src/popup/popup');
     await settle();
@@ -222,7 +230,7 @@ describe('popup platform selection', () => {
     const announcement = document.getElementById('platform-announcement')!;
     expect(announcement.closest('[hidden]')).toBeNull();
     expect(announcement.getAttribute('role')).toBe('status');
-    expect(announcement.textContent).toBe('目标平台，macOS · Apple Silicon (arm64)');
+    expect(announcement.textContent).toBe('目标平台：macOS · Apple Silicon (arm64)');
     expect(document.documentElement.lang).toBe('zh-CN');
     expect(language.value).toBe('zh-CN');
 
