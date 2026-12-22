@@ -1,9 +1,11 @@
 import './styles.css';
 import { detectUserPlatform } from '../core/platform';
 import { RepoPlatform, repositoryKey, type PlatformHandler } from '../core/repo-platform';
-import { loadSettings, onSettingsChanged } from '../core/storage';
+import { isOrphaned, loadSettings, onSettingsChanged } from '../core/storage';
 import { ReleasePageController } from './release-page';
 import { RepoSidebarController } from './repo-sidebar';
+
+const routeOf = ({ pathname, search }: Location | URL) => pathname + search;
 
 async function init(): Promise<void> {
   const platforms = new RepoPlatform();
@@ -11,7 +13,9 @@ async function init(): Promise<void> {
     loadSettings(), detectUserPlatform(), platforms.load().catch(() => undefined),
   ]);
   let settings = initialSettings;
-  let lastRoute = window.location.pathname + window.location.search;
+  let lastRoute = routeOf(window.location);
+  let leaving = false;
+  let retired = false;
   platforms.visit(window.location.pathname);
   const state = () => platforms.resolve(detected, settings);
   const refresh = () => {
@@ -44,17 +48,26 @@ async function init(): Promise<void> {
   };
 
   const runForCurrentPage = () => {
-    const { pathname, search } = window.location;
+    const { pathname } = window.location;
     // Turbo fires render and load for one visit. An anchor click within a
     // changelog should also keep the same panels, queries and split width.
-    const route = pathname + search;
-    if (route !== lastRoute) {
-      lastRoute = route;
-      cleanup();
-      if (platforms.visit(pathname)) {
-        refresh();
-        return;
-      }
+    const route = routeOf(window.location);
+    const moved = route !== lastRoute;
+    lastRoute = route;
+    if (moved) {
+      leaving = false;
+      // Without its extension this script cannot save anything. What is on screen
+      // still works, but the next pages are left as GitHub made them.
+      retired ||= isOrphaned();
+    }
+    if (moved || retired) cleanup();
+    if (retired) {
+      mo.disconnect();
+      return;
+    }
+    if (moved && platforms.visit(pathname)) {
+      refresh();
+      return;
     }
 
     if (releaseCtrl.isReleasesUrl(pathname)) {
@@ -70,6 +83,9 @@ async function init(): Promise<void> {
     debounceTimer = window.setTimeout(runForCurrentPage, 150);
   };
 
+  // Catch streamed React sidebar content and SPA route transitions
+  const mo = new MutationObserver(scheduleCheck);
+
   // Initial mount
   runForCurrentPage();
 
@@ -78,11 +94,17 @@ async function init(): Promise<void> {
   for (const evt of navEvents) {
     document.addEventListener(evt, runForCurrentPage);
   }
-  document.addEventListener('turbo:before-cache', cleanup);
+  // Turbo announces a visit before it copies the page it leaves. It also copies the
+  // page when an anchor on it is followed, but does not announce that: the page stays.
+  document.addEventListener('turbo:visit', (event) => {
+    const url = (event as CustomEvent<{ url?: string } | null>).detail?.url;
+    leaving = !url || routeOf(new URL(url, window.location.href)) !== lastRoute;
+  });
+  document.addEventListener('turbo:before-cache', () => {
+    if (leaving) cleanup();
+  });
   window.addEventListener('popstate', scheduleCheck);
 
-  // Catch streamed React sidebar content and SPA route transitions
-  const mo = new MutationObserver(scheduleCheck);
   mo.observe(document.documentElement, { childList: true, subtree: true });
 
   platforms.listen(refresh);

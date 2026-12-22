@@ -1,12 +1,26 @@
 """Package the built Chrome extension with manifest.json at the ZIP root."""
 
 import json
+import os
+import subprocess
 import sys
+import time
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
-FIXED_ZIP_TIME = (2020, 1, 1, 0, 0, 0)
+ZIP_EPOCH = 315532800  # 1980-01-01, the first date a ZIP can store.
+
+
+def commit_time():
+    """Give every version its own date. Tools such as `unzip -u` and rsync skip files whose date did not change."""
+    seconds = os.environ.get("SOURCE_DATE_EPOCH")
+    if not seconds:
+        try:
+            seconds = subprocess.check_output(["git", "log", "-1", "--no-show-signature", "--format=%ct"], text=True)
+        except (OSError, subprocess.CalledProcessError):
+            raise SystemExit("Run this in a Git checkout, or set SOURCE_DATE_EPOCH to the time of the release")
+    return time.gmtime(max(int(seconds), ZIP_EPOCH))[:6]
 
 
 def read_json(path):
@@ -32,10 +46,12 @@ def package(tag, output):
     if files != required:
         raise SystemExit(f"Missing or unexpected extension files: {sorted(files ^ required)}")
 
-    # Stable entry order, timestamps and permissions across clean checkouts.
+    # The same commit gives the same entry order, dates and permissions on every system.
+    date_time = commit_time()
     with ZipFile(output, "w") as archive:
         for name in sorted(files):
-            entry = ZipInfo(name, date_time=FIXED_ZIP_TIME)
+            entry = ZipInfo(name, date_time=date_time)
+            entry.create_system = 3  # Unix, which the permissions belong to. Python on Windows would write 0.
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, (dist / name).read_bytes(), ZIP_DEFLATED, compresslevel=9)
 

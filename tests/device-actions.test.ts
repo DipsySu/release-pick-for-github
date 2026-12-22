@@ -83,6 +83,19 @@ describe('cross-device actions', () => {
     expect(panel([apk, linux]).querySelector('.grp-qr, .grp-curl')).toBeNull();
   });
 
+  it('offers no draft files to other devices', () => {
+    const untagged = '/org/app/releases/download/untagged-0a1b2c3d4e5f60718293/';
+    expect(panel([file('app.apk', untagged + 'app.apk'), file('app-linux.deb', untagged + 'app-linux.deb')])
+      .querySelector('.grp-qr, .grp-curl')).toBeNull();
+    // Only GitHub's own placeholder is excluded, not a tag that a publisher named alike.
+    expect(panel([file('app.apk', '/org/app/releases/download/untagged-build/app.apk')]).querySelector('.grp-qr')).not.toBeNull();
+    const draft = (value: boolean) => renderReleasePanel({
+      organized: organizeAssets([apk, linux], target), target, draft: value,
+      browserState: { activeTab: 'all', expanded: true }, messages: getMessages('en'),
+    }).querySelectorAll('.grp-qr, .grp-curl').length;
+    expect([draft(false), draft(true)]).toEqual([2, 0]);
+  });
+
   it('excludes stale Turbo metadata, cross-repo URLs, signed links and filename mismatches', () => {
     expect(panel([
       file('one.apk', 'https://example.org' + base + 'one.apk'),

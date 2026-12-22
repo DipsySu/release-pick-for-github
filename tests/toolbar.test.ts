@@ -60,6 +60,47 @@ describe('release toolbar', () => {
     expect(createToolbar(mac, true).querySelector('[data-grp-control=collapseLongNotes]')).toBeNull();
   });
 
+  it('takes back a preference that could not be saved', async () => {
+    const bar = createToolbar(mac, false);
+    document.body.append(bar);
+    syncToolbar(bar, DEFAULT_SETTINGS, mac);
+    vi.mocked(saveSettings).mockRejectedValue(new Error('Extension context invalidated.'));
+    const inputs = [...bar.querySelectorAll<HTMLInputElement>('.grp-settings-menu input')];
+    const before = inputs.map((input) => input.checked);
+    for (const input of inputs) input.click();
+    bar.querySelector<HTMLButtonElement>('[data-layout=native]')!.click();
+    expect(inputs.map((input) => input.checked)).toEqual(before.map((checked) => !checked));
+    await new Promise((resolve) => setTimeout(resolve, 0)); // An unhandled rejection would fail this run.
+    expect(inputs.map((input) => input.checked)).toEqual(before);
+    for (const input of [...inputs, ...inputs]) input.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(inputs.map((input) => input.checked)).toEqual(before);
+    vi.mocked(saveSettings).mockReset();
+  });
+
+  it('reports a failed platform change in the open menu and clears the report on the next choice', async () => {
+    const apply = vi.fn().mockRejectedValueOnce(new Error('quota')).mockResolvedValue(undefined);
+    const m = getMessages('en');
+    const bar = createToolbar(mac, false, m, apply);
+    document.body.append(bar);
+    const hint = bar.querySelector('.grp-scope-hint')!;
+    const menu = bar.querySelector<HTMLElement>('.grp-platform-menu')!;
+    let whenOpened: string | null = null;
+    menu.hidePopover = vi.fn();
+    menu.showPopover = vi.fn(() => { whenOpened = hint.textContent; });
+    expect(hint.textContent).toBe(m.scopeHint);
+
+    bar.querySelector<HTMLButtonElement>('.grp-pin')!.click();
+    await vi.waitFor(() => expect(hint.textContent).toBe(m.pinFailed));
+    // A live region only speaks up when its text changes while it is shown.
+    expect(whenOpened).toBe(m.scopeHint);
+    bar.querySelector<HTMLButtonElement>('.grp-pin')!.click();
+    expect(hint.textContent).toBe(m.scopeHint);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(hint.textContent).toBe(m.scopeHint);
+    expect(menu.showPopover).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the shared matrix for every platform choice', () => {
     const bar = createToolbar(mac, false);
     expect(bar.querySelectorAll('.grp-platform-option[data-os=macos]')).toHaveLength(2);

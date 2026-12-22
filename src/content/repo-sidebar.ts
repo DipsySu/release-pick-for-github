@@ -2,6 +2,7 @@ import type { PlatformInfo, Settings } from '../types';
 import { organizeAssets } from '../core/classifier';
 import { fetchExpandedAssets } from '../core/fetcher';
 import { formatPlatformLabel } from '../core/platform';
+import { expandedUrlForTag } from '../core/release-tag';
 import { getMessages, type Messages } from '../core/i18n';
 import { assetDetails } from './asset-labels';
 import { ICONS } from './icons';
@@ -184,21 +185,20 @@ export class RepoSidebarController {
 
   private findReleasesSidebarSection(): { section: HTMLElement; tagUrl: string; expandedUrl: string } | null {
     const releases = window.location.pathname.replace(/\/+$/, '') + '/releases';
-    const tagPrefix = releases + '/tag/';
     // GitHub renders visible and screen-reader copies of the release count.
     // Match the repository link rather than the heading's combined text.
     const sections = document.querySelectorAll<HTMLElement>('[class*="sidebarSection"], .BorderGrid-cell');
     for (const section of sections) {
       const links = Array.from(section.querySelectorAll<HTMLAnchorElement>('a[href*="/releases"]'))
         .filter((link) => link.origin === window.location.origin);
-      const hasReleaseLink = links.some((link) => link.pathname === releases);
+      const hasReleaseLink = links.some((link) => link.pathname.toLowerCase() === releases.toLowerCase());
       const legacyHeading = section.querySelector('h2')?.textContent?.trim() ?? '';
       if (!hasReleaseLink && !/^Releases(?:\s+\d+)?$/i.test(legacyHeading)) continue;
 
-      const tagUrl = links.find((link) => link.pathname.startsWith(tagPrefix) && link.pathname.length > tagPrefix.length)?.pathname;
-      if (!tagUrl) continue;
-      const expandedUrl = releases + '/expanded_assets/' + tagUrl.slice(tagPrefix.length);
-      return { section, tagUrl, expandedUrl };
+      for (const { pathname: tagUrl } of links) {
+        const expandedUrl = expandedUrlForTag(tagUrl, releases);
+        if (expandedUrl) return { section, tagUrl, expandedUrl };
+      }
     }
     return null;
   }

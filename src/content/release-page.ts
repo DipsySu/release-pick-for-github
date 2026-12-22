@@ -3,9 +3,10 @@ import type { AssetItem, LayoutMode, PlatformInfo, Settings } from '../types';
 import { organizeAssets } from '../core/classifier';
 import { getMessages, type Messages } from '../core/i18n';
 import { fetchExpandedAssets } from '../core/fetcher';
+import { expandedUrlForTag, isUnder } from '../core/release-tag';
 import { createToolbar, syncToolbar } from './toolbar';
 import { createSplitter, syncSplitterLabels } from './splitter';
-import { getReleaseChannel } from './release-channel';
+import { getReleaseChannel, isDraft } from './release-channel';
 import { ICONS } from './icons';
 import { createSkeletonPanel, pickDefaultTab, renderReleasePanel, type FileBrowserState } from './release-card';
 import { el } from './dom';
@@ -20,6 +21,7 @@ interface ReleaseEntry {
   splitter: HTMLElement;
   notesToggleBtn: HTMLButtonElement | null;
   onNotesFocus?: (event: FocusEvent) => void;
+  notesMeasured: boolean;
   userExpandedNotes: boolean;
   assets: AssetItem[] | null;
   loading: boolean;
@@ -27,11 +29,33 @@ interface ReleaseEntry {
   browserState?: FileBrowserState;
 }
 
+/** What a visitor did to a release. */
+type KeptState = Pick<ReleaseEntry, 'browserState' | 'userExpandedNotes'>;
+
 const LONG_NOTES_THRESHOLD_PX = 360;
 const ASSET_FRAGMENT = 'include-fragment[src*="/releases/expanded_assets/"], include-fragment[data-deferred-src*="/releases/expanded_assets/"]';
 
+// Set on every element added here, so that another copy of the extension on the same page is left alone.
+const OWNER = Math.random().toString(36).slice(2);
+const OWN_ELEMENTS = `[data-grp-owner="${OWNER}"]`;
+
+/** Removes what this script added to a release. */
+function restoreNative(box: HTMLElement): void {
+  box.querySelectorAll(OWN_ELEMENTS).forEach((node) => node.remove());
+  for (const name of ['grp-release-header', 'grp-split-layout', 'grp-hidden-native', 'grp-notes-collapsed']) {
+    box.querySelectorAll('.' + name).forEach((node) => node.classList.remove(name));
+  }
+  for (const body of box.querySelectorAll<HTMLElement>('.Box-body')) {
+    body.style.removeProperty('--grp-body-row');
+    body.style.removeProperty('--grp-header-rows');
+  }
+  box.classList.remove('grp-box-enhanced');
+}
+
 export class ReleasePageController {
   private entries = new Map<HTMLElement, ReleaseEntry>();
+  /** State of releases that GitHub removed from this page and may be about to draw again, by asset list. */
+  private kept = new Map<string, KeptState>();
   private observer: IntersectionObserver | null = null;
   private toolbar: HTMLElement | null = null;
   private isSingleRelease = false;
@@ -61,23 +85,14 @@ export class ReleasePageController {
   public mount(): void {
     this.isSingleRelease = this.isSingleReleaseUrl(window.location.pathname);
 
-    const boxes = this.findReleaseBoxes();
-    if (boxes.length === 0) return;
-
     if (!this.settings.enabled || !this.isReleasesUrl(window.location.pathname)) {
       this.cleanup();
       return;
     }
 
-    for (const box of this.entries.keys()) {
-      if (!box.isConnected) {
-        this.observer?.unobserve(box);
-        this.entries.delete(box);
-      }
-    }
-    this.ensureToolbar(boxes[0]);
-    this.updateToolbarState();
+    this.discardStale();
     this.setupObserver();
+    const boxes = this.findReleaseBoxes();
 
     let immediateCount = 0;
     for (const box of boxes) {
@@ -101,6 +116,15 @@ export class ReleasePageController {
         this.observer.observe(box);
       }
     }
+
+    // The toolbar controls the panels, so it has no use on a page without any.
+    if (this.entries.size) {
+      this.ensureToolbar(boxes[0] ?? [...this.entries.keys()][0]);
+      this.updateToolbarState();
+    } else {
+      this.toolbar?.remove();
+      this.toolbar = null;
+    }
   }
 
   public update(settings: Settings, detected: PlatformInfo, target: PlatformInfo): void {
@@ -111,6 +135,7 @@ export class ReleasePageController {
     this.settings = settings;
     this.detected = detected;
     this.target = target;
+    if (targetChanged) this.kept.clear();
 
     if (!this.settings.enabled || !this.isReleasesUrl(window.location.pathname)) {
       this.cleanup();
@@ -118,7 +143,7 @@ export class ReleasePageController {
     }
 
     if (languageChanged && this.toolbar) {
-      const bar = createToolbar(detected, this.isSingleRelease, messages, this.platform?.apply);
+      const bar = this.createToolbar();
       this.toolbar.replaceWith(bar);
       this.toolbar = bar;
     }
@@ -142,27 +167,42 @@ export class ReleasePageController {
     this.observer = null;
 
     for (const entry of this.entries.values()) {
-      entry.panelContainer.remove();
-      entry.splitter.remove();
-      entry.boxBody.style.removeProperty('--grp-body-row');
-      entry.boxBody.style.removeProperty('--grp-header-rows');
-      entry.boxBody.querySelectorAll(':scope > .grp-release-header').forEach((el) => el.classList.remove('grp-release-header'));
-      entry.box.classList.remove('grp-box-enhanced');
-      entry.boxBody.classList.remove('grp-split-layout');
-      if (entry.nativeDetails) {
-        entry.nativeDetails.classList.remove('grp-hidden-native');
-      }
-      if (entry.notesEl) {
-        if (entry.onNotesFocus) entry.notesEl.removeEventListener('focusin', entry.onNotesFocus);
-        entry.notesEl.classList.remove('grp-notes-collapsed');
-      }
-      entry.notesToggleBtn?.remove();
+      if (entry.onNotesFocus) entry.notesEl?.removeEventListener('focusin', entry.onNotesFocus);
+      restoreNative(entry.box);
     }
     this.entries.clear();
-    document.documentElement.style.removeProperty('--grp-split-width');
-
     this.toolbar?.remove();
     this.toolbar = null;
+    this.discardStale();
+    this.kept.clear();
+    document.documentElement.style.removeProperty('--grp-split-width');
+  }
+
+  /**
+   * Turbo brings pages back from copies it made while this interface was in place. A copy looks the same,
+   * but none of its controls work. Remove every element that no mounted release uses.
+   */
+  private discardStale(): void {
+    for (const [box, entry] of this.entries) {
+      if (box.isConnected) continue;
+      this.observer?.unobserve(box);
+      this.entries.delete(box);
+      this.kept.set(entry.expandedUrl, {
+        browserState: entry.browserState,
+        // Notes that were short enough to show in full stay open as well, whatever their next measurement says.
+        userExpandedNotes: entry.userExpandedNotes || (entry.notesMeasured && !entry.notesToggleBtn),
+      });
+    }
+    const used = new Set<Element | null>([this.toolbar]);
+    for (const entry of this.entries.values()) {
+      used.add(entry.panelContainer).add(entry.splitter).add(entry.notesToggleBtn);
+    }
+    for (const node of document.querySelectorAll(OWN_ELEMENTS)) {
+      if (used.has(node)) continue;
+      const box = node.closest<HTMLElement>('.grp-box-enhanced');
+      if (box && !this.entries.has(box)) restoreNative(box);
+      node.remove();
+    }
   }
 
   private findReleaseBoxes(): HTMLElement[] {
@@ -193,22 +233,17 @@ export class ReleasePageController {
     const { pathname, origin } = window.location;
     const releases = pathname.match(/^\/[^/]+\/[^/]+\/releases(?=\/|$)/)?.[0];
     if (!releases) return null;
-    const expandedPrefix = releases + '/expanded_assets/';
-    const tagPrefix = releases + '/tag/';
 
     // On a single release the URL remains authoritative after GitHub replaces
     // the native fragment. Its release notes may link to a previous version.
-    if (this.isSingleRelease) {
-      const tag = pathname.slice(tagPrefix.length).replace(/\/$/, '');
-      return tag ? expandedPrefix + tag : null;
-    }
+    if (this.isSingleRelease) return expandedUrlForTag(pathname, releases);
 
     const fragment = box.querySelector<HTMLElement>(ASSET_FRAGMENT);
     const src = fragment?.getAttribute('src') || fragment?.getAttribute('data-deferred-src');
     if (src && !fragment?.closest('.markdown-body')) {
       try {
         const url = new URL(src, origin);
-        if (url.origin === origin && url.pathname.startsWith(expandedPrefix) && url.pathname.length > expandedPrefix.length) {
+        if (url.origin === origin && isUnder(url.pathname, releases + '/expanded_assets/')) {
           return url.pathname + url.search;
         }
       } catch {
@@ -219,9 +254,8 @@ export class ReleasePageController {
     // Only use this repository's header links, never links in the changelog.
     for (const link of box.querySelectorAll<HTMLAnchorElement>('.Box-body a[href*="/releases/tag/"]')) {
       if (link.closest('.markdown-body, .grp-panel-host') || link.origin !== origin) continue;
-      if (!link.pathname.startsWith(tagPrefix)) continue;
-      const tag = link.pathname.slice(tagPrefix.length).replace(/\/$/, '');
-      if (tag) return expandedPrefix + tag;
+      const expandedUrl = expandedUrlForTag(link.pathname, releases);
+      if (expandedUrl) return expandedUrl;
     }
     return null;
   }
@@ -253,7 +287,7 @@ export class ReleasePageController {
 
     const panelContainer = document.createElement('div');
     panelContainer.className = 'grp-panel-host';
-    panelContainer.dataset.grpHost = 'true';
+    panelContainer.dataset.grpOwner = OWNER;
     panelContainer.appendChild(createSkeletonPanel());
 
     if (notesEl) {
@@ -267,9 +301,12 @@ export class ReleasePageController {
     boxBody.style.setProperty('--grp-body-row', String(row));
     boxBody.style.setProperty('--grp-header-rows', 'auto '.repeat(row - 1));
     const splitter = createSplitter(boxBody, this.messages);
+    splitter.dataset.grpOwner = OWNER;
     panelContainer.before(splitter);
     box.classList.add('grp-box-enhanced');
 
+    const kept = this.kept.get(expandedUrl);
+    this.kept.delete(expandedUrl);
     const entry: ReleaseEntry = {
       box,
       boxBody,
@@ -279,10 +316,12 @@ export class ReleasePageController {
       panelContainer,
       splitter,
       notesToggleBtn: null,
-      userExpandedNotes: false,
+      notesMeasured: false,
+      userExpandedNotes: kept?.userExpandedNotes ?? false,
       assets: null,
       loading: false,
       failed: false,
+      browserState: kept?.browserState,
     };
 
     this.entries.set(box, entry);
@@ -336,6 +375,7 @@ export class ReleasePageController {
     const panel = renderReleasePanel({
       organized,
       channel: getReleaseChannel(entry.box, entry.expandedUrl),
+      draft: isDraft(entry.box),
       target: this.target,
       browserState: entry.browserState,
       messages: this.messages,
@@ -372,21 +412,23 @@ export class ReleasePageController {
 
     if (!shouldConsider) {
       notes.classList.remove('grp-notes-collapsed');
-      if (entry.notesToggleBtn) {
-        entry.notesToggleBtn.classList.add('grp-hidden');
-      }
+      entry.notesToggleBtn?.classList.add('grp-hidden');
+      entry.notesMeasured = false;
       return;
     }
 
-    const isLong = notes.scrollHeight > LONG_NOTES_THRESHOLD_PX;
-    if (!isLong && !entry.notesToggleBtn) {
-      return;
-    }
+    if (!entry.notesToggleBtn) {
+      // Images can lengthen the notes long after they appeared. Unless they are still
+      // below the screen, only offer to fold them instead of moving what is being read.
+      const seen = entry.notesMeasured && notes.getBoundingClientRect().top < window.innerHeight;
+      entry.notesMeasured = true;
+      if (notes.scrollHeight <= LONG_NOTES_THRESHOLD_PX) return;
+      if (seen) entry.userExpandedNotes = true;
 
-    if (!entry.notesToggleBtn && isLong) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'grp-notes-toggle';
+      btn.dataset.grpOwner = OWNER;
       btn.addEventListener('click', () => {
         const before = btn.getBoundingClientRect().top;
         entry.userExpandedNotes = !entry.userExpandedNotes;
@@ -413,10 +455,8 @@ export class ReleasePageController {
       notes.addEventListener('focusin', entry.onNotesFocus);
     }
 
-    if (entry.notesToggleBtn) {
-      entry.notesToggleBtn.classList.remove('grp-hidden');
-      this.syncNotesToggle(entry);
-    }
+    entry.notesToggleBtn.classList.remove('grp-hidden');
+    this.syncNotesToggle(entry);
   }
 
   private syncNotesToggle(entry: ReleaseEntry): void {
@@ -433,10 +473,16 @@ export class ReleasePageController {
 
   private ensureToolbar(firstBox: HTMLElement): void {
     if (this.toolbar?.isConnected) return;
-    const bar = createToolbar(this.detected, this.isSingleRelease, this.messages, this.platform?.apply);
+    const bar = this.createToolbar();
     const anchor = firstBox.closest('section[data-release-anchor]') ?? firstBox;
     anchor.before(bar);
     this.toolbar = bar;
+  }
+
+  private createToolbar(): HTMLElement {
+    const bar = createToolbar(this.detected, this.isSingleRelease, this.messages, this.platform?.apply);
+    bar.dataset.grpOwner = OWNER;
+    return bar;
   }
 
   private updateToolbarState(): void {

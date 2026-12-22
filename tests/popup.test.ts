@@ -176,13 +176,23 @@ describe('popup platform selection', () => {
     const action = document.getElementById('repo-platform-action') as HTMLButtonElement;
     expect(notice.hidden).toBe(false);
     expect(document.getElementById('repo-platform-status')?.textContent).toContain('Linux · x64');
+    action.focus();
     action.click();
+    action.click(); // A second click while the page answers must not undo the pinned platform as well.
     await settle();
+    expect(mocks.tabsSendMessage).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(action);
+    expect(document.getElementById('platform-announcement')?.textContent).toBe('');
 
     expect(mocks.tabsSendMessage).toHaveBeenLastCalledWith(42, {
       type: 'grp:reset', repo: 'owner/repo', source: 'temporary',
     }, expect.any(Function));
     expect(document.getElementById('repo-platform-status')?.textContent).toContain('Windows · x64');
+
+    // In a slower double click, the page has already answered.
+    action.dispatchEvent(new MouseEvent('click', { detail: 2 }));
+    await settle();
+    expect(mocks.tabsSendMessage).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the repository platform notice while changing language and hides it without a page reply', async () => {
@@ -201,12 +211,27 @@ describe('popup platform selection', () => {
     expect(document.getElementById('repo-platform')?.hidden).toBe(false);
     expect(document.getElementById('repo-platform-status')?.textContent).toContain('Windows · x64');
 
-    platformState = { ...platformState, source: 'global' };
-    document.querySelector<HTMLButtonElement>('#repo-platform-action')!.click();
+    platformState = { repo: 'owner/repo', source: 'global', target: { os: 'macos', arch: 'arm64' } };
+    const action = document.querySelector<HTMLButtonElement>('#repo-platform-action')!;
+    action.focus();
+    action.click();
     await settle();
     expect(document.getElementById('repo-platform')?.hidden).toBe(true);
+    // The focused button is gone, so the popup moves on and says what applies now.
+    expect(document.activeElement).toBe(document.getElementById('os-select'));
+    const announcement = document.getElementById('platform-announcement')!;
+    expect(announcement.closest('[hidden]')).toBeNull();
+    expect(announcement.getAttribute('role')).toBe('status');
+    expect(announcement.textContent).toBe('目标平台，macOS · Apple Silicon (arm64)');
     expect(document.documentElement.lang).toBe('zh-CN');
     expect(language.value).toBe('zh-CN');
+
+    // A new default can change the platform again.
+    const os = document.querySelector<HTMLSelectElement>('#os-select')!;
+    os.value = 'windows';
+    os.dispatchEvent(new Event('change'));
+    await settle();
+    expect(announcement.textContent).toBe('');
 
     vi.resetModules();
     document.body.replaceChildren(...new DOMParser().parseFromString(popupHtml, 'text/html').body.children);

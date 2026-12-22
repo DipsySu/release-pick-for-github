@@ -92,7 +92,7 @@ npm test
 npm run build
 ```
 
-按上面的安装步骤加载生成的 `dist/` 目录。如需按发布工作流的方式打包，使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。
+按上面的安装步骤加载生成的 `dist/` 目录。如需按发布工作流的方式打包，在 Git 仓库中使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。ZIP 内的文件日期取自当前提交，也可以用环境变量 `SOURCE_DATE_EPOCH` 指定。
 
 推送形如 `v0.2.1` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
 

@@ -60,6 +60,7 @@ async function initPopup(): Promise<void> {
   const repoPlatform = document.getElementById('repo-platform') as HTMLElement;
   const repoPlatformStatus = document.getElementById('repo-platform-status') as HTMLElement;
   const repoPlatformAction = document.getElementById('repo-platform-action') as HTMLButtonElement;
+  const platformAnnouncement = document.getElementById('platform-announcement') as HTMLElement;
   const languageSelect = document.getElementById('language-select') as HTMLSelectElement;
   const layoutButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.seg-btn'));
   const saveBadge = document.getElementById('save-badge') as HTMLElement;
@@ -131,6 +132,7 @@ async function initPopup(): Promise<void> {
 
   const commit = async (partial: Partial<Settings>) => {
     const next = await saveSettings(partial);
+    platformAnnouncement.textContent = ''; // Another platform may apply now.
     applyUI(next);
     flashSaved();
   };
@@ -182,20 +184,23 @@ async function initPopup(): Promise<void> {
     void commit({ language: languageSelect.value as Language });
   });
 
-  repoPlatformAction.addEventListener('click', () => {
+  // Disabling the button instead would drop the keyboard focus it holds.
+  let resetting = false;
+  repoPlatformAction.addEventListener('click', async ({ detail }) => {
     const state = platformState;
-    if (!state || platformTabId === null) return;
-    repoPlatformAction.disabled = true;
-    void sendPlatformMessage(platformTabId, { type: 'grp:reset', repo: state.repo, source: state.source })
-      .then((next) => {
-        if (next) {
-          platformState = next;
-          renderPlatformNotice(getMessages(languageSelect.value as Language));
-        }
-      })
-      .finally(() => {
-        repoPlatformAction.disabled = false;
-      });
+    // The second half of a double click finds the button's next action, which would unpin the platform as well.
+    if (!state || platformTabId === null || resetting || detail > 1) return;
+    resetting = true;
+    const next = await sendPlatformMessage(platformTabId, { type: 'grp:reset', repo: state.repo, source: state.source });
+    resetting = false;
+    if (!next) return;
+    platformState = next;
+    const m = getMessages(languageSelect.value as Language);
+    renderPlatformNotice(m);
+    if (!repoPlatform.hidden) return;
+    // The button is gone. Continue at the setting that applies now, and say which platform that is.
+    osSelect.focus();
+    platformAnnouncement.textContent = m.targetPlatformLabel(formatPlatformLabel(next.target, m));
   });
 }
 

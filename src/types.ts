@@ -1,6 +1,6 @@
 export type OS = 'macos' | 'windows' | 'linux' | 'android' | 'ios' | 'other';
 
-export type Arch = 'arm64' | 'x64' | 'x86' | 'armv7' | 'universal' | 'unknown';
+export type Arch = 'arm64' | 'x64' | 'x86' | 'armv7' | 'armv6' | 'armv5' | 'universal' | 'unknown';
 
 export type LayoutMode = 'top' | 'split' | 'native';
 
@@ -44,6 +44,8 @@ export interface AssetItem {
 export interface ClassifiedAsset extends AssetItem {
   os: OS;
   arch: Arch;
+  /** The CPUs a file names when `arch` cannot say it: several of them, or none that a platform here uses. */
+  cpus?: Arch[];
   format: string;
   isSource: boolean;
   isMeta: boolean;

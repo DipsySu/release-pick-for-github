@@ -21,7 +21,8 @@ export function publicRepository(): string | null {
 function downloadUrl(asset: ClassifiedAsset, repo: string): string | null {
   try {
     const url = new URL(asset.href, 'https://github.com');
-    const path = url.pathname.match(/^\/([^/]+\/[^/]+)\/releases\/download\/.+\/([^/]+)$/);
+    // Files of a draft are not public, and their "untagged-" links stop working once it is published.
+    const path = url.pathname.match(/^\/([^/]+\/[^/]+)\/releases\/download\/(?!untagged-[\da-f]{16,}\/).+\/([^/]+)$/);
     if (url.origin !== 'https://github.com' || url.username || url.password || url.search || url.hash
         || !path || path[1].toLowerCase() !== repo || decodeURIComponent(path[2]) !== asset.name
         || !isSafeFilename(asset.name) || hasUnsafeControlCharacter(url.href)) return null;

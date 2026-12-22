@@ -35,11 +35,13 @@ function platformPicker(detected: PlatformInfo, m: Messages, apply?: PlatformHan
   hint.textContent = m.scopeHint;
   hint.setAttribute('role', 'status');
   const choose = (action: PlatformAction) => {
+    hint.textContent = m.scopeHint;
     menu.hidePopover?.();
     trigger.focus({ preventScroll: true });
     void apply?.(action).catch(() => {
-      hint.textContent = m.pinFailed;
+      // Screen readers only announce a change made while the menu is open.
       menu.showPopover?.();
+      hint.textContent = m.pinFailed;
     });
   };
   function option(os: OS | 'auto', arch: Arch | 'auto', name: string) {
@@ -77,6 +79,15 @@ function platformPicker(detected: PlatformInfo, m: Messages, apply?: PlatformHan
   return wrapper;
 }
 
+/** Saves a setting. If that fails, the control has to go back to the setting that still applies. */
+async function save(partial: Partial<Settings>, undo?: () => void): Promise<void> {
+  try {
+    await saveSettings(partial);
+  } catch {
+    undo?.();
+  }
+}
+
 export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m: Messages = getMessages(), apply?: PlatformHandler) {
   const bar = document.createElement('div');
   bar.className = 'grp-toolbar';
@@ -95,7 +106,7 @@ export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m:
   for (const [layout, name, icon] of choices) {
     const control = button('grp-seg-btn', name, icon);
     control.dataset.layout = layout;
-    control.addEventListener('click', () => void saveSettings({ layout }));
+    control.addEventListener('click', () => void save({ layout }));
     layouts.append(control);
   }
   const settings = button('grp-options', m.releasePickSettings, ICONS.settings);
@@ -108,7 +119,9 @@ export function createToolbar(detected: PlatformInfo, singleRelease: boolean, m:
     const check = document.createElement('input');
     check.type = 'checkbox';
     check.dataset.grpControl = key;
-    check.addEventListener('change', () => void saveSettings({ [key]: check.checked }));
+    check.addEventListener('change', () => void save({ [key]: check.checked }, () => {
+      check.checked = check.defaultChecked; // The setting in effect, see syncToolbar.
+    }));
     label.append(check, title);
     menu.append(label);
   };
@@ -162,6 +175,7 @@ export function syncToolbar(bar: HTMLElement, settings: Settings, target: Platfo
     btn.setAttribute('aria-pressed', String(active));
   }
   for (const input of bar.querySelectorAll<HTMLInputElement>('.grp-settings-menu input')) {
-    input.checked = input.dataset.grpControl === 'collapseLongNotes' ? settings.collapseLongNotes : settings.repoSidebarQuickPick;
+    input.defaultChecked = input.dataset.grpControl === 'collapseLongNotes' ? settings.collapseLongNotes : settings.repoSidebarQuickPick;
+    input.checked = input.defaultChecked;
   }
 }

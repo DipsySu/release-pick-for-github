@@ -17,6 +17,8 @@ export interface FileBrowserState extends AssetFilterState {
 export interface ReleaseCardOptions {
   organized: OrganizedAssets;
   channel?: 'stable' | 'prerelease' | 'nightly';
+  /** Only maintainers can download the files of a draft, so none are offered to other devices. */
+  draft?: boolean;
   target: PlatformInfo;
   browserState: FileBrowserState;
   messages?: Messages;
@@ -231,7 +233,7 @@ export function renderReleasePanel(options: ReleaseCardOptions): HTMLElement {
     browser.hidden = !open;
   }
 
-  const repo = publicRepository();
+  const repo = options.draft ? null : publicRepository();
   const { tabs, search } = createAssetFilter(organized, browserState, (_tab, items, query) => {
     list.replaceChildren(...items.map((asset) => renderAssetRow(asset, m, repo)));
     list.scrollTop = 0;

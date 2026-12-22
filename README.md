@@ -92,7 +92,7 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip` with Python 3. The tag must match the package and extension versions.
+Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.1 github-release-pick-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
 
 Pushing a stable version tag such as `v0.2.1` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 

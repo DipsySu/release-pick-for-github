@@ -78,6 +78,17 @@ describe('RepoSidebarController', () => {
     );
   });
 
+  it('finds the release when the page is open under another spelling of the repository', async () => {
+    window.history.pushState({}, '', '/RustDesk/RUSTDESK');
+    renderSidebar('V1.5.5-RC');
+    new RepoSidebarController(DEFAULT_SETTINGS, { os: 'macos', arch: 'arm64' }).tryInject();
+    await flushPromises();
+    expect(document.querySelector('#target-release-section .grp-sidebar-pick-more')?.getAttribute('href'))
+      .toBe('/rustdesk/rustdesk/releases/tag/V1.5.5-RC');
+    expect(document.querySelector('#other-release-section .grp-sidebar-pick')).toBeNull();
+    expect(fetch).toHaveBeenCalledWith('/rustdesk/rustdesk/releases/expanded_assets/V1.5.5-RC', expect.any(Object));
+  });
+
   it('updates just the sidebar labels without reloading the assets or replacing the link', async () => {
     const mac = { os: 'macos', arch: 'arm64' } as const;
     const ctrl = new RepoSidebarController(DEFAULT_SETTINGS, mac);

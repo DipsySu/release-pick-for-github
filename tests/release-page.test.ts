@@ -94,6 +94,8 @@ function setupSingleReleaseDOM(tag = 'v2', includeFragment = true) {
     </div>`;
 }
 
+const mac = { os: 'macos', arch: 'arm64' } as const;
+
 async function flushPromises() {
   await new Promise((r) => setTimeout(r, 0));
   await new Promise((r) => setTimeout(r, 0));
@@ -348,9 +350,191 @@ describe('ReleasePageController DOM integration', () => {
     ctrl.mount();
     await flushPromises();
     expect(fetch).not.toHaveBeenCalled();
-    expect(document.querySelector('.grp-panel-host, .grp-hidden-native')).toBeNull();
     ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-CN' }, mac, mac);
-    expect(document.querySelector('.grp-toolbar [data-layout=top]')?.textContent).toBe('置顶卡片');
+    // Without a panel there is nothing for a toolbar to control.
+    expect(document.querySelector('.grp-panel-host, .grp-hidden-native, .grp-toolbar')).toBeNull();
+  });
+
+  it.each(['fragment', 'header'])('finds releases by their %s under another spelling of the repository', async (source) => {
+    window.history.pushState({}, '', '/Alacritty/ALACRITTY/releases');
+    const fragment = document.querySelector('include-fragment')!;
+    document.querySelector('.Box-body a')!.setAttribute('href', '/alacritty/alacritty/releases/tag/V0.17.0-RC');
+    fragment.setAttribute('data-deferred-src', '/alacritty/alacritty/releases/expanded_assets/V0.17.0-RC');
+    if (source === 'header') fragment.remove();
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    await flushPromises();
+    // The request keeps the spelling GitHub uses, and the case of the tag.
+    expect(fetch).toHaveBeenCalledWith('/alacritty/alacritty/releases/expanded_assets/V0.17.0-RC', expect.any(Object));
+    expect(document.querySelectorAll('.grp-toolbar, .grp-panel')).toHaveLength(2);
+  });
+
+  it('removes the toolbar when GitHub replaces the releases with others it cannot read', async () => {
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    expect(document.querySelectorAll('.grp-toolbar')).toHaveLength(1);
+    for (const html of ['<div class="Box"><div class="Box-body"><h2>Unknown</h2></div></div>', '']) {
+      setupReleasesDOM();
+      ctrl.mount();
+      expect(document.querySelectorAll('.grp-toolbar')).toHaveLength(1);
+      document.querySelector('section')!.innerHTML = html;
+      ctrl.mount();
+      expect(document.querySelector('.grp-toolbar')).toBeNull();
+    }
+  });
+
+  it('folds long notes when they appear, but never notes that grow while they may be read', () => {
+    const notes = document.querySelector('.markdown-body')!;
+    const height = (value: number) => Object.defineProperty(notes, 'scrollHeight', { value, configurable: true });
+    const toggle = () => document.querySelector<HTMLButtonElement>('.grp-notes-toggle')!;
+    const top = vi.spyOn(notes, 'getBoundingClientRect');
+
+    height(180); // Its images have not loaded yet.
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    expect(toggle()).toBeNull();
+    height(1200);
+    top.mockReturnValue({ top: 200 } as DOMRect);
+    ctrl.mount();
+    expect(notes.classList.contains('grp-notes-collapsed')).toBe(false);
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    toggle().click();
+    expect(notes.classList.contains('grp-notes-collapsed')).toBe(true);
+    ctrl.cleanup();
+
+    // Further down the page nobody is reading yet.
+    height(180);
+    ctrl.mount();
+    height(1200);
+    top.mockReturnValue({ top: window.innerHeight + 50 } as DOMRect);
+    ctrl.mount();
+    expect(notes.classList.contains('grp-notes-collapsed')).toBe(true);
+    ctrl.cleanup();
+
+    // Turning the setting on is a request to fold what is there now.
+    top.mockReturnValue({ top: 200 } as DOMRect);
+    height(180);
+    ctrl.mount();
+    ctrl.update({ ...DEFAULT_SETTINGS, collapseLongNotes: false }, mac, mac);
+    height(1200);
+    ctrl.mount();
+    expect(toggle()).toBeNull();
+    ctrl.update(DEFAULT_SETTINGS, mac, mac);
+    expect(notes.classList.contains('grp-notes-collapsed')).toBe(true);
+  });
+
+  it('carries the search and open notes over to a release that GitHub draws again', async () => {
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    const search = () => document.querySelector<HTMLInputElement>('.grp-search-input')!;
+    const notesOpen = () => document.querySelector('.grp-notes-toggle')?.getAttribute('aria-expanded');
+    const redraw = async () => {
+      setupReleasesDOM();
+      ctrl.mount();
+      await flushPromises();
+    };
+    ctrl.mount();
+    await flushPromises();
+    document.querySelector<HTMLButtonElement>('.grp-notes-toggle')!.click();
+    search().value = 'msi';
+    search().dispatchEvent(new Event('input'));
+
+    await redraw();
+    expect([search().value, notesOpen()]).toEqual(['msi', 'true']);
+    expect(document.querySelectorAll('.grp-asset-row')).toHaveLength(2);
+    // The result belongs to the platform it was searched for, and to this visit.
+    ctrl.update(DEFAULT_SETTINGS, mac, { os: 'windows', arch: 'x64' });
+    await redraw();
+    expect(search().value).toBe('');
+    search().value = 'msi';
+    search().dispatchEvent(new Event('input'));
+    // Both also end while GitHub has taken the release away and not drawn it again yet.
+    const takeAway = () => {
+      document.body.replaceChildren();
+      ctrl.mount();
+    };
+    takeAway();
+    ctrl.update(DEFAULT_SETTINGS, mac, mac);
+    await redraw();
+    expect(search().value).toBe('');
+    search().value = 'msi';
+    search().dispatchEvent(new Event('input'));
+    takeAway();
+    ctrl.cleanup();
+    await redraw();
+    expect([search().value, notesOpen()]).toEqual(['', 'false']);
+    ctrl.cleanup();
+
+    // Notes that were shown in full are not folded by a redraw either.
+    Object.defineProperty(document.querySelector('.markdown-body')!, 'scrollHeight', { value: 180, configurable: true });
+    ctrl.mount();
+    expect(notesOpen()).toBeUndefined();
+    await redraw();
+    expect(notesOpen()).toBe('true');
+  });
+
+  it('restores a copied page to its native state, also while the extension is off', async () => {
+    const ctrl = new ReleasePageController({ ...DEFAULT_SETTINGS, layout: 'split' }, mac, mac);
+    const native = document.body.innerHTML;
+    ctrl.mount();
+    await flushPromises();
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    expect(copy.querySelector('.grp-split-layout .grp-panel')).not.toBeNull();
+    ctrl.update({ ...DEFAULT_SETTINGS, enabled: false }, mac, mac);
+    document.body.replaceWith(copy);
+    ctrl.mount();
+    expect(document.querySelector('[class*="grp-"]')).toBeNull();
+    const plain = (html: string) => html.replace(/ (?:style|class)=""/g, '');
+    expect(plain(document.body.innerHTML)).toBe(plain(native));
+  });
+
+  it('keeps a mounted release after GitHub has replaced the element it was found by', async () => {
+    document.body.innerHTML = `<main><div class="Box"><div class="Box-body"><h1>v0.17.0</h1></div>
+      <div class="Box-footer"><include-fragment src="/alacritty/alacritty/releases/expanded_assets/v0.17.0"></include-fragment></div>
+    </div></main>`;
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    await flushPromises();
+    const panel = document.querySelector('.grp-panel')!;
+    document.querySelector('include-fragment')!.replaceWith(document.createElement('ul'));
+    document.querySelector('.grp-toolbar')!.remove();
+    // A dead copy inside the release goes, the working panel stays.
+    document.querySelector('.Box')!.append(document.querySelector('.grp-panel-host')!.cloneNode(true));
+    ctrl.mount();
+    expect([...document.querySelectorAll('.grp-panel')]).toEqual([panel]);
+    expect(document.querySelectorAll('.grp-toolbar')).toHaveLength(1);
+    expect(document.querySelector('.Box')!.classList.contains('grp-box-enhanced')).toBe(true);
+  });
+
+  it('leaves the interface of another copy of the extension alone', async () => {
+    const other = document.createElement('div');
+    other.className = 'grp-toolbar';
+    other.dataset.grpOwner = 'another-copy';
+    document.querySelector('section')!.before(other);
+    const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, mac);
+    ctrl.mount();
+    await flushPromises();
+    ctrl.mount();
+    expect(document.querySelectorAll('.grp-toolbar')).toHaveLength(2);
+    ctrl.cleanup();
+    expect([...document.querySelectorAll('.grp-toolbar')]).toEqual([other]);
+  });
+
+  it('offers no commands for the files of a draft', async () => {
+    document.head.innerHTML = '<meta name="octolytics-dimension-repository_nwo" content="alacritty/alacritty">' +
+      '<meta name="octolytics-dimension-repository_public" content="true">';
+    try {
+      for (const [label, count] of [['Latest', 1], ['Draft', 0]] as const) {
+        setupReleasesDOM();
+        document.querySelector('.Box-body > div')!.insertAdjacentHTML('beforeend', `<span class="Label">${label}</span>`);
+        const ctrl = new ReleasePageController(DEFAULT_SETTINGS, mac, { os: 'linux', arch: 'x64' });
+        ctrl.mount();
+        await flushPromises();
+        expect(document.querySelectorAll('.grp-recommended .grp-curl'), label).toHaveLength(count);
+        ctrl.cleanup();
+      }
+    } finally {
+      document.head.replaceChildren();
+    }
   });
 
   it('restores native assets and full notes when a successful response has no assets', async () => {

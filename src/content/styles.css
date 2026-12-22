@@ -220,6 +220,9 @@
 .grp-recommended:not([data-channel=stable]) .grp-alternatives-toggle {
   border-color: var(--borderColor-attention-emphasis, #bf8700);
 }
+.grp-recommended:not([data-channel=stable]) :is(.grp-download, .grp-alternatives-toggle):is(:hover, [aria-expanded=true]) {
+  color: var(--grp-fg); /* Yellow text is too faint on the darkened background. */
+}
 .grp-panel .grp-icon-btn {
   display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px;
   font-size: 12px; font-weight: 500; padding: 0 8px; min-height: 28px;
@@ -407,11 +410,10 @@
   background: var(--bgColor-success-emphasis, var(--color-success-emphasis, #1f883d));
   color: #ffffff !important;
   text-decoration: none !important;
-  transition: filter 0.12s ease;
 }
 
 .grp-sidebar-pick-btn:hover {
-  filter: brightness(1.06);
+  background-image: linear-gradient(#0002, #0002); /* Like the main download button, darkens the green but not the text. */
   text-decoration: none !important;
 }
 
@@ -436,7 +438,6 @@
 
 .grp-sidebar-pick-meta {
   font-size: 11px;
-  opacity: 0.9;
 }
 
 .grp-sidebar-pick-more {

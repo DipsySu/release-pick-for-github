@@ -21,8 +21,14 @@ export function resolveLocale(tag: string): Locale {
   return 'en';
 }
 
+let uiLanguage: string | undefined;
+
 export function getMessages(language: Language = 'auto'): Messages {
   if (language !== 'auto' && Object.hasOwn(catalogs, language)) return catalogs[language];
-  const uiLanguage = globalThis.chrome?.i18n?.getUILanguage?.() || globalThis.navigator?.language || 'en';
-  return catalogs[resolveLocale(uiLanguage)];
+  try {
+    uiLanguage = globalThis.chrome?.i18n?.getUILanguage?.();
+  } catch {
+    // The extension was updated while this page is open. Keep the language it had.
+  }
+  return catalogs[resolveLocale(uiLanguage || globalThis.navigator?.language || 'en')];
 }
