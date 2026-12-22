@@ -155,7 +155,7 @@ nav a:hover { text-decoration: underline; }
   font: 500 12px/1.45 var(--mono); counter-reset: file;
 }
 .wall li { display: flex; gap: 12px; padding: 6px 8px; overflow-wrap: anywhere; counter-increment: file; }
-.wall li::before { content: counter(file, decimal-leading-zero); color: #989290; }
+.wall li::before { content: counter(file, decimal-leading-zero); flex: none; color: #989290; }
 .wall li[data-fate=close] { color: #fff; }
 .wall li[data-fate=pick] { background: var(--orange); color: var(--field); font-weight: 750; }
 .wall li[data-fate=pick]::before { content: "↓"; width: 2ch; text-align: center; color: inherit; }

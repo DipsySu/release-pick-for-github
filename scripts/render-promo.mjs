@@ -32,7 +32,8 @@ function render(file, width, height, svg) {
 function share(zh) {
   const first = zh ? '25 个文件，' : '25 files.';
   const second = zh ? '你只需要一个' : 'You need one.';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"
+  // Without a language Chrome draws the characters in the forms of its own language, for example Traditional Chinese ones.
+  return `<svg xmlns="http://www.w3.org/2000/svg" lang="${zh ? 'zh-CN' : 'en'}" width="1200" height="630"
       fill="#16141a" font-family="Helvetica Neue, Arial, PingFang SC, sans-serif">
     <defs>
       <pattern id="seal" width="22" height="24" patternUnits="userSpaceOnUse">

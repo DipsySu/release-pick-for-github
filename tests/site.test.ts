@@ -58,6 +58,14 @@ describe('website content', () => {
     }
   });
 
+  // Chrome's own names in both languages. The extension cannot be installed without these buttons.
+  it.each([
+    ['en', english, ['Developer mode', 'Load unpacked', 'Reload']],
+    ['zh-CN', chinese, ['开发者模式', '加载未打包的扩展程序', '重新加载']],
+  ] as const)('names the buttons on chrome://extensions as Chrome does (%s)', (_, html, names) => {
+    expect(texts(parse(html), '.install b')).toEqual(names);
+  });
+
   it('shows the files that the extension picks for the other devices', () => {
     const pick = (os: 'android' | 'linux' | 'windows', arch: 'arm64' | 'x64') => organizeAssets(files, { os, arch }).recommended[0];
     const picks = [pick('android', 'arm64'), pick('linux', 'x64'), pick('windows', 'x64')];
