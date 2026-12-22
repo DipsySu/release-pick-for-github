@@ -28,6 +28,7 @@
 | Store icon | [`public/icons/icon128.png`](../public/icons/icon128.png) |
 | Small promo tile | [`promo-small.png`](promo-small.png) |
 | Marquee promo tile | [`promo-marquee.png`](promo-marquee.png) |
+| Homepage URL | `https://dipsysu.github.io/release-pick-for-github/` |
 | Support URL | `https://github.com/DipsySu/release-pick-for-github/issues` |
 
 在页面上切换语言，分别粘贴说明，并上传对应文件夹中的 3 张截图。截图按文件名顺序排列。

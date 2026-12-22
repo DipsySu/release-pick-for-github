@@ -19,6 +19,8 @@ export interface ReleaseCardOptions {
   channel?: 'stable' | 'prerelease' | 'nightly';
   /** Only maintainers can download the files of a draft, so none are offered to other devices. */
   draft?: boolean;
+  /** A repository known to be public, as "owner/name" in lower case. Otherwise GitHub's page has to say so. */
+  publicRepo?: string;
   target: PlatformInfo;
   browserState: FileBrowserState;
   messages?: Messages;
@@ -233,7 +235,7 @@ export function renderReleasePanel(options: ReleaseCardOptions): HTMLElement {
     browser.hidden = !open;
   }
 
-  const repo = options.draft ? null : publicRepository();
+  const repo = options.draft ? null : options.publicRepo ?? publicRepository();
   const { tabs, search } = createAssetFilter(organized, browserState, (_tab, items, query) => {
     list.replaceChildren(...items.map((asset) => renderAssetRow(asset, m, repo)));
     list.scrollTop = 0;

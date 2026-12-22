@@ -1,0 +1,29 @@
+{
+  "repo": "localsend/localsend",
+  "tag": "v1.19.1",
+  "files": [
+    {"name": "LocalSend-1.19.1-android-arm32v7.apk", "size": "37.8 MB", "digest": "sha256:a58b36731b6a93b33c25519dfc3843b30a6c84ea49c0867f4fbfde759e122354"},
+    {"name": "LocalSend-1.19.1-android-arm64v8.apk", "size": "44.7 MB", "digest": "sha256:9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d"},
+    {"name": "LocalSend-1.19.1-android-google-play.apk", "size": "123 MB", "digest": "sha256:3ea72a4b691bd0feb576d010541b82300547673e0ac854e6f5d20a906e123060"},
+    {"name": "LocalSend-1.19.1-android-x64.apk", "size": "46.9 MB", "digest": "sha256:137205a00e0b4fe73886f6e1e4bbb5d5569786020f042568e0df0a541f69631a"},
+    {"name": "LocalSend-1.19.1-linux-arm-64.deb", "size": "23.5 MB", "digest": "sha256:de0d03fa5d00d2769009cb9f5457e25bb5268b4ba721cb55327ba965184d6095"},
+    {"name": "LocalSend-1.19.1-linux-arm-64.tar.gz", "size": "30.8 MB", "digest": "sha256:1a264c9a762c039803fbf422f57a93448cc4ebf0a58a69dda87e652de6bf34d0"},
+    {"name": "LocalSend-1.19.1-linux-x86-64.AppImage", "size": "58.9 MB", "digest": "sha256:4759ffbe0e6bfe126ff27025b151a803333ed05afe97a9407b5457812a6800ff"},
+    {"name": "LocalSend-1.19.1-linux-x86-64.AppImage.zsync", "size": "207 KB", "digest": "sha256:bdaf006da1dc06b8aa645997fea22848eee08e4a8b6bcfcc4356e379df894983"},
+    {"name": "LocalSend-1.19.1-linux-x86-64.deb", "size": "23.5 MB", "digest": "sha256:18b5973b332144b75470f1a28d51321da33ba698e286211226fe5278a0181ef8"},
+    {"name": "LocalSend-1.19.1-linux-x86-64.rpm", "size": "17.4 MB", "digest": "sha256:ce972dd8044437a3f88f3832babdf8a30eac219ee6d7aebd7fcb27a2be8ba606"},
+    {"name": "LocalSend-1.19.1-linux-x86-64.tar.gz", "size": "30.5 MB", "digest": "sha256:da61fe11af4ce680082206cd8b59dcad214a960dd2336956fea04a7145b8a28e"},
+    {"name": "LocalSend-1.19.1-windows-arm-64.zip", "size": "23.4 MB", "digest": "sha256:f9b7e17bb06e2e07a44fb7353ca71c4aa0cb3d466948c17a144e90f5bae45443"},
+    {"name": "LocalSend-1.19.1-windows-x86-64.exe", "size": "19 MB", "digest": "sha256:3769facc20090100b40b68836d8dee24fb4a7d5321124af6aad2281f483df98a"},
+    {"name": "LocalSend-1.19.1-windows-x86-64.zip", "size": "24.9 MB", "digest": "sha256:d1053adabb90d8bf957506edb6579be72470fd9fded855b12fa5d06b59994250"},
+    {"name": "LocalSend-1.19.1.dmg", "size": "50.5 MB", "digest": "sha256:92e70bef9a521623de8e2575fe2f2092e72e72fa7c5482b8b4db3ce6a6649b8c"},
+    {"name": "LocalSend-CLI-1.19.1-linux-arm-64-musl.tar.gz", "size": "4.51 MB", "digest": "sha256:5f491756789930a2609ee57001dfc71947af565d8afdbb5582c05e62049257fb"},
+    {"name": "LocalSend-CLI-1.19.1-linux-arm-64.tar.gz", "size": "4.45 MB", "digest": "sha256:2f472d5da0fe2cf941503506e687d5e6dcd02bd315265506e925ac5a86a2ba65"},
+    {"name": "LocalSend-CLI-1.19.1-linux-x86-64-musl.tar.gz", "size": "4.61 MB", "digest": "sha256:62a1d957737e3fbaad5dfdff9d8c527f09e05c1164a185cdaa61b8c2602ededa"},
+    {"name": "LocalSend-CLI-1.19.1-linux-x86-64.tar.gz", "size": "4.57 MB", "digest": "sha256:25c1c91cfb2f13cbe316441f087887174dad9891975d4005306af12461d590b2"},
+    {"name": "LocalSend-CLI-1.19.1-macos-arm-64.tar.gz", "size": "3.96 MB", "digest": "sha256:d8f7c6d2c37d0be31b62778f134b90a79ce7390d58c773f44ba0e87dc9295178"},
+    {"name": "LocalSend-CLI-1.19.1-macos-x86-64.tar.gz", "size": "4.23 MB", "digest": "sha256:94cead8385fc5c9a059e738ce79929ecf304378b42d8eab7ebb3b90082f43acf"},
+    {"name": "LocalSend-CLI-1.19.1-windows-arm-64.exe", "size": "7.99 MB", "digest": "sha256:0ef78ddae4d5e10f135a04110791c1dca9ed600f1f09b91f800f05ca13bf7ca3"},
+    {"name": "LocalSend-CLI-1.19.1-windows-x86-64.exe", "size": "9.36 MB", "digest": "sha256:c71f51513174a3063fc29ad442b644816636131ac00ab0adb85beae131994c45"}
+  ]
+}

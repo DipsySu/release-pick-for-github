@@ -9,6 +9,8 @@
     "build:popup": "vite build --config vite.config.ts",
     "build:content": "vite build --config vite.content.config.ts",
     "build": "npm run icons && npm run build:popup && npm run build:content",
+    "site": "vite --config vite.site.config.ts",
+    "build:site": "vite build --config vite.site.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

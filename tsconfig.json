@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["chrome"]
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "site/**/*.ts", "tests/**/*.ts"]
 }

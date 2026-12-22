@@ -50,7 +50,7 @@ export function copyButton(
     // A distinct shape, not only color, also on buttons whose text is hidden.
     icon.innerHTML = copied ? ICONS.check : ICONS.alert;
     label.textContent = copied ? m.copied : m.copyFailed;
-    const status = btn.closest('.grp-panel')?.querySelector('.grp-copy-status');
+    const status = (btn.closest('.grp-panel') ?? btn.parentElement)?.querySelector('.grp-copy-status');
     // A different file can be copied before this button's reset timer fires.
     const announcement = document.createTextNode(copied ? success : m.copyFailed);
     status?.replaceChildren(announcement);

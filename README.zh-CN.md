@@ -10,6 +10,7 @@
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
   &nbsp; | &nbsp;
+  <a href="https://dipsysu.github.io/release-pick-for-github/zh/">在线演示</a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><strong>下载 Chrome 扩展 ZIP</strong></a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">版本说明</a>
 </p>
@@ -96,6 +97,8 @@ npm run build
 
 推送形如 `v0.2.2` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
 
+[产品介绍页](https://dipsysu.github.io/release-pick-for-github/zh/)的代码在 `site/`，页面中的演示直接运行扩展自己的界面代码，文件列表取自 LocalSend 的一个版本。`npm run site` 启动本地预览，`npm run build:site` 将页面生成到 `site-dist/`。改动推送到 `main` 后，[网站工作流](.github/workflows/pages.yml)会将其发布到 GitHub Pages。
+
 本文截图均来自桌面版 Chrome 加载解压后扩展的实测。还可以用 [PowerToys](https://github.com/microsoft/PowerToys/releases) 试折叠长日志，用 [Alacritty](https://github.com/alacritty/alacritty/releases) 试复制校验值，用 [scrcpy](https://github.com/Genymobile/scrcpy/releases) 检查不同架构的文件匹配。
 
 <details>
@@ -105,6 +108,7 @@ npm run build
 - `src/content/` 管理页面导航、工具栏、下载卡片和仓库侧栏。
 - `src/popup/` 是扩展设置面板。
 - `src/core/locales/` 存放界面翻译，`public/_locales/` 存放 Chrome 扩展清单的翻译。
+- `site/` 是产品介绍页，不包含在扩展中。
 - `store/` 存放 Chrome 应用商店的文案和图片。
 - `tests/` 包含 Vitest 单元测试和 DOM 集成测试。
 

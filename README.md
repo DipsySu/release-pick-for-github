@@ -10,6 +10,7 @@
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
   &nbsp; | &nbsp;
+  <a href="https://dipsysu.github.io/release-pick-for-github/">Live demo</a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><strong>Download Chrome ZIP</strong></a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">Release notes</a>
 </p>
@@ -96,6 +97,8 @@ Load the resulting `dist/` folder using the installation steps above. To package
 
 Pushing a stable version tag such as `v0.2.2` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 
+The [website](https://dipsysu.github.io/release-pick-for-github/) is in `site/`. Its demo runs the extension's own interface with the file list of one LocalSend release. `npm run site` starts a local preview, and `npm run build:site` writes the pages to `site-dist/`. When a change reaches `main`, the [website workflow](.github/workflows/pages.yml) publishes it on GitHub Pages.
+
 The screenshots above were captured in desktop Chrome with the unpacked extension. Other useful test cases include [PowerToys](https://github.com/microsoft/PowerToys/releases) for long notes, [Alacritty](https://github.com/alacritty/alacritty/releases) for digest copying, and [scrcpy](https://github.com/Genymobile/scrcpy/releases) for architecture naming.
 
 <details>
@@ -105,6 +108,7 @@ The screenshots above were captured in desktop Chrome with the unpacked extensio
 - `src/content/` manages navigation, the toolbar, release cards and the repository sidebar.
 - `src/popup/` contains the settings UI.
 - `src/core/locales/` contains UI translations. `public/_locales/` localizes the Chrome manifest.
+- `site/` contains the website. It is not part of the extension.
 - `store/` contains the texts and images for the Chrome Web Store.
 - `tests/` contains Vitest unit tests and DOM integration tests.
 

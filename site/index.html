@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release Pick for GitHub: the right download for your computer</title>
+  <meta name="description" content="A Chrome extension that finds the file for your operating system and CPU on GitHub release pages and puts its download button at the top.">
+  <meta name="theme-color" content="#0b4aaf" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a3579" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://dipsysu.github.io/release-pick-for-github/">
+  <link rel="alternate" hreflang="en" href="https://dipsysu.github.io/release-pick-for-github/">
+  <link rel="alternate" hreflang="zh-CN" href="https://dipsysu.github.io/release-pick-for-github/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://dipsysu.github.io/release-pick-for-github/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Release Pick for GitHub">
+  <meta property="og:title" content="25 files. You need one.">
+  <meta property="og:description" content="A Chrome extension that puts the download for your computer at the top of GitHub release pages.">
+  <meta property="og:url" content="https://dipsysu.github.io/release-pick-for-github/">
+  <meta property="og:image" content="https://dipsysu.github.io/release-pick-for-github/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A long list of file names with one of them marked, and the words: 25 files. You need one.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <p class="brand"><img src="./icon.svg" width="34" height="34" alt="">Release Pick for GitHub</p>
+      <nav aria-label="Main">
+        <a href="#install">Install</a>
+        <a href="https://github.com/DipsySu/release-pick-for-github">Source code</a>
+        <a href="./zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <ul class="wall" aria-hidden="true">
+          <!-- fill:files -->
+        </ul>
+        <p class="legend">
+          <span role="status">
+            <span id="legend-pick" hidden><span class="dot"></span>For <b data-system></b><span class="unseen">: <span id="legend-file"></span></span></span>
+            <span id="legend-none" hidden>Nothing for <b data-system></b></span>
+          </span>
+          <span>All files of LocalSend 1.19.1, in GitHub’s order</span>
+        </p>
+
+        <h1><span>25 files.</span> <span>You need one.</span></h1>
+        <div class="pitch">
+          <p>GitHub release pages list every build for every platform. Release Pick is a <span class="whole">Chrome extension</span> that puts the one for your computer at the top.</p>
+          <div class="actions">
+            <a class="button" id="get" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><!-- fill:icon download -->Download for Chrome</a>
+            <p>Free, for Chrome on a computer. <a href="#install">How to install</a></p>
+          </div>
+        </div>
+        <p class="try"><b>Try it here.</b> Choose another system and the mark above moves with it, or open <b>Browse files</b>.</p>
+      </div>
+
+      <div class="stage">
+        <div class="wrap">
+          <section class="demo" id="demo" aria-label="Live demo">
+            <p class="demo-title">LocalSend <b>v1.19.1</b></p>
+            <noscript><img src="../docs/screenshots/localsend-en.png" width="1385" height="1101" alt="Release Pick on a GitHub release page. It recommends the DMG file on a Mac."></noscript>
+          </section>
+          <div class="demo-note">
+            <p>This is the extension’s own interface with LocalSend’s file list.</p>
+            <p id="demo-clicked" role="status" data-text="This is only a demo. On GitHub, the link downloads {file}."></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap devices">
+      <h2>Files for your other devices</h2>
+
+      <div class="device">
+        <div>
+          <h3>Your phone</h3>
+          <p>Click the QR icon next to an Android file and scan the code. It is drawn on your computer and opens GitHub’s own download link.</p>
+        </div>
+        <div>
+          <p class="file"><span class="dot"></span>LocalSend-1.19.1-android-arm64v8.apk</p>
+          <div class="qr" role="img" aria-label="QR code with the download link of this file"><!-- fill:qr LocalSend-1.19.1-android-arm64v8.apk --></div>
+        </div>
+      </div>
+
+      <div class="device">
+        <div>
+          <h3>A Linux machine</h3>
+          <p>Click the terminal icon to copy a <code>curl</code> command, which also works in WSL. If GitHub lists a <span class="whole">SHA-256</span> digest, the command checks the file as well.</p>
+        </div>
+        <div>
+          <p class="file"><span class="dot"></span>LocalSend-1.19.1-linux-x86-64.AppImage</p>
+          <pre class="command"><code><!-- fill:command LocalSend-1.19.1-linux-x86-64.AppImage --></code></pre>
+        </div>
+      </div>
+
+      <div class="device">
+        <div>
+          <h3>Another computer</h3>
+          <p>Choose its system in the toolbar. If a repository’s files always go to the same machine, pin the platform for that repository.</p>
+        </div>
+        <div>
+          <p class="file"><span class="dot"></span>LocalSend-1.19.1-windows-x86-64.exe</p>
+          <ul class="states">
+            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small>This visit</small><!-- fill:icon chevronDown --></span></span>Until you reload the page or leave the repository</li>
+            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small><!-- fill:icon pin --></small><!-- fill:icon chevronDown --></span></span>Pinned, so it is chosen each time you open the repository</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="aside">QR codes and commands appear only in public repositories.</p>
+    </section>
+
+    <section class="wrap split">
+      <h2><span>Notes on the left,</span> <span>files on the right</span></h2>
+      <p>Split view keeps the files beside the release notes. In release lists, long notes are folded until you open them. <b>Native</b> brings back GitHub’s own layout at any time.</p>
+      <figure>
+        <img src="../docs/screenshots/imhex-split-en.png" width="2356" height="1574" loading="lazy" decoding="async" alt="A GitHub release page in dark mode. Release notes with a picture are on the left. On the right, Release Pick recommends an AppImage and lists four search results.">
+        <figcaption>ImHex 1.38.1 in split view, with a search for AppImage</figcaption>
+      </figure>
+    </section>
+
+    <section class="privacy">
+      <div class="wrap">
+        <h2>No server and no account</h2>
+        <div class="ledger">
+          <div>
+            <h3>Reads</h3>
+            <p>Release pages and repository home pages on github.com, your operating system and CPU, and Chrome’s language. Chrome gives it no access to other websites.</p>
+          </div>
+          <div>
+            <h3>Saves</h3>
+            <p>Your settings. If you are signed in to Chrome, it may also save them in your Google Account. Platforms you pin stay on this device.</p>
+          </div>
+          <div>
+            <h3>Sends</h3>
+            <p>A request to GitHub for the list of files, like the one GitHub’s own page makes. The extension sends nothing to the developer or to anyone else.</p>
+          </div>
+          <div>
+            <h3>Cannot know</h3>
+            <p>What is inside a file. The extension goes by names and formats, so look at the name before you download, especially if it does not mention a CPU.</p>
+          </div>
+        </div>
+        <p class="aside">There are no analytics and no ads. Details are in the <a href="https://github.com/DipsySu/release-pick-for-github/blob/main/PRIVACY.md">privacy policy</a>.</p>
+      </div>
+    </section>
+
+    <section class="install" id="install">
+      <div class="wrap">
+        <div>
+          <h2>Install it in Chrome</h2>
+          <p>The extension is not in the Chrome Web Store yet, so you add it by hand.</p>
+          <a class="button" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><!-- fill:icon download -->Download ZIP</a>
+        </div>
+        <ol>
+          <li>
+            <h3>Unpack the ZIP</h3>
+            <p>Put the folder somewhere permanent. Chrome loads the extension from there.</p>
+          </li>
+          <li>
+            <h3>Open the extensions page</h3>
+            <p>Enter <code>chrome://extensions</code> <span id="copy-address"><span class="unseen grp-copy-status" role="status"></span></span> in Chrome’s address bar and turn on <b>Developer mode</b>.</p>
+          </li>
+          <li>
+            <h3>Load the folder</h3>
+            <p>Click <b>Load unpacked</b> and choose the folder that contains <code>manifest.json</code>.</p>
+          </li>
+          <li>
+            <h3>Open a release page</h3>
+            <p>Try <a href="https://github.com/localsend/localsend/releases">LocalSend</a>. Release Pick appears above the first release.</p>
+          </li>
+        </ol>
+        <p class="aside">To update, replace the files in the folder, click <b>Reload</b> on the extension’s card, then refresh your open GitHub tabs.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav aria-label="Project">
+        <a href="https://github.com/DipsySu/release-pick-for-github">Source code</a>
+        <a href="https://github.com/DipsySu/release-pick-for-github/releases">Release notes</a>
+        <a href="https://github.com/DipsySu/release-pick-for-github/blob/main/PRIVACY.md">Privacy policy</a>
+        <a href="https://github.com/DipsySu/release-pick-for-github/issues">Report a problem</a>
+        <a href="./zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+      </nav>
+      <p>Release Pick for GitHub is an independent project. It is not affiliated with or endorsed by GitHub. LocalSend and ImHex are shown as examples and have no connection to this project.</p>
+    </div>
+  </footer>
+</body>
+</html>

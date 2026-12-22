@@ -46,6 +46,10 @@ The use of information received from Chrome APIs and from GitHub pages adheres t
 - Unpin a platform to delete the stored repository name.
 - Remove the extension to delete its data from your device. If you are signed in to Chrome, you can delete the Chrome data in your Google Account at [chrome.google.com/data](https://chrome.google.com/data).
 
+## The website
+
+The [website of the extension](https://dipsysu.github.io/release-pick-for-github/) is hosted on GitHub Pages. It sets no cookies and contains no analytics. GitHub logs the IP addresses of visitors for security.
+
 ## Changes and contact
 
 If a later version handles data differently, this policy is updated together with that version and gets a new date.
@@ -103,6 +107,10 @@ GitHub 依据其[隐私声明](https://docs.github.com/en/site-policy/privacy-po
 - 关闭「侧栏快速下载」。关闭后，扩展不再在仓库首页请求文件列表。
 - 取消固定平台，即可删除已保存的仓库名称。
 - 移除扩展，即可删除它在你设备上的数据。如果你登录了 Chrome，可以在 [chrome.google.com/data](https://chrome.google.com/data) 删除 Google 账号中的 Chrome 数据。
+
+## 产品网站
+
+[扩展的网站](https://dipsysu.github.io/release-pick-for-github/zh/)托管在 GitHub Pages 上，不使用 Cookie，也没有统计分析。出于安全目的，GitHub 会记录访问者的 IP 地址。
 
 ## 变更与联系方式
 
