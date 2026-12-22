@@ -1,5 +1,6 @@
 import type { GroupKey, OS } from '../types';
 
+// Most of these icons are Octicons, and the apple is from Bootstrap Icons. See public/icons.LICENSE.txt.
 export const ICONS = {
   pin: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m9 1 6 6-2 1-2.5 2.5.5 3L2.5 5l3 .5L8 3zM6.75 9.25 1.5 14.5"/></svg>`,
   terminal: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2.5 4 4 4-4 4M8 12h5.5"/></svg>`,

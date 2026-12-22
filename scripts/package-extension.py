@@ -35,7 +35,7 @@ def package(tag, output):
         raise SystemExit("Tag, package.json and built manifest versions must match")
 
     required = {
-        "manifest.json", "popup.js", "popup.css", "uqr.LICENSE.txt",
+        "manifest.json", "popup.js", "popup.css", "uqr.LICENSE.txt", "icons.LICENSE.txt",
         manifest["action"]["default_popup"], *manifest["icons"].values(),
         *(f"_locales/{locale}/messages.json" for locale in ("en", "zh_CN", "zh_TW")),
     }
