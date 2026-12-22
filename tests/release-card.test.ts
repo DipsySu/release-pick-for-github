@@ -42,12 +42,12 @@ describe('download action and file browser', () => {
       organized, target, browserState: { activeTab: 'windows' }, channel: 'prerelease', messages: getMessages('zh-CN'),
     });
     expect(panel.querySelector('.grp-download')?.getAttribute('aria-label')).toBe('下载预发布版，tool-windows-64.zip');
-    expect(panel.querySelector('.grp-stable-link')?.textContent).toBe('最新稳定版');
-    expect(panel.querySelector('.grp-alternatives-toggle')?.getAttribute('title')).toBe('Windows x64 的其他下载选项');
+    expect(panel.querySelector('.grp-stable-link')?.textContent).toBe('最新正式版');
+    expect(panel.querySelector('.grp-alternatives-toggle')?.getAttribute('title')).toBe('Windows x64 其他版本');
     const input = panel.querySelector<HTMLInputElement>('input')!;
     input.value = '<code>中文</code>';
     input.dispatchEvent(new Event('input'));
-    expect(panel.querySelector('.grp-empty')?.textContent).toBe('此分组中没有与“<code>中文</code>”匹配的文件。');
+    expect(panel.querySelector('.grp-empty')?.textContent).toBe('没找到“<code>中文</code>”');
     expect(panel.querySelector('.grp-empty code')).toBeNull();
   });
 
@@ -60,7 +60,7 @@ describe('download action and file browser', () => {
         organized, target, browserState: { activeTab: 'windows' }, messages: getMessages('zh-CN'),
       });
       const copy = panel.querySelector<HTMLButtonElement>('.grp-rec-controls .grp-icon-btn')!;
-      expect(copy.getAttribute('aria-label')).toBe('复制 tool-windows-64.zip 的 SHA-256 校验值');
+      expect(copy.getAttribute('aria-label')).toBe('复制 tool-windows-64.zip 的 SHA-256');
       const icon = () => copy.querySelector('.grp-copy-icon')!.innerHTML;
       const markup = (svg: string) => Object.assign(document.createElement('span'), { innerHTML: svg }).innerHTML;
       // Each result keeps the label at least as wide as the text it replaces.
@@ -86,7 +86,7 @@ describe('download action and file browser', () => {
       expect(copy.textContent).toBe('SHA256');
       expect(label.style.minWidth).toBe('');
       expect(icon()).toBe(markup(ICONS.copy));
-      expect(copy.title).toBe('复制校验值：sha256:1234');
+      expect(copy.title).toBe('复制 SHA-256：sha256:1234');
       expect(panel.querySelector('.grp-copy-status')?.textContent).toBe('');
     } finally {
       vi.unstubAllGlobals();

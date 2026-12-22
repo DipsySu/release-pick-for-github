@@ -217,12 +217,12 @@ describe('ReleasePageController DOM integration', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(document.querySelectorAll('.grp-toolbar')).toHaveLength(1);
     expect(document.querySelector('.grp-toolbar [data-layout=top]')?.textContent).toBe('置顶卡片');
-    expect(document.querySelector('.grp-splitter')?.getAttribute('aria-label')).toBe('调整下载面板宽度');
+    expect(document.querySelector('.grp-splitter')?.getAttribute('aria-label')).toBe('调整面板宽度');
     expect(document.documentElement.lang).toBe(pageLanguage);
     expect(notes.textContent).toBe('收起更新日志');
     expect(notes.getAttribute('aria-expanded')).toBe('true');
     expect(search().value).toBe('msi');
-    expect(search().placeholder).toBe('搜索文件…');
+    expect(search().placeholder).toBe('搜文件…');
     expect(document.activeElement).toBe(search());
     expect([search().selectionStart, search().selectionEnd]).toEqual([1, 2]);
     expect(document.querySelector<HTMLAnchorElement>('.grp-download')!.href).toBe(link);
@@ -233,11 +233,11 @@ describe('ReleasePageController DOM integration', () => {
     expect(document.querySelector('.grp-browser [role=status]')?.textContent).toBe('1 个文件');
 
     ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-TW' }, mac, mac);
-    expect(notes.textContent).toBe('收合版本資訊');
-    expect(search().getAttribute('aria-label')).toBe('篩選版本檔案');
+    expect(notes.textContent).toBe('收合更新說明');
+    expect(search().getAttribute('aria-label')).toBe('篩選檔案');
     search().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(document.querySelector('.grp-tab--active')?.getAttribute('data-tab')).toBe('macos');
-    expect(document.querySelector('.grp-more-select [value=meta]')?.textContent).toBe('校驗檔和原始碼 (2)');
+    expect(document.querySelector('.grp-more-select [value=meta]')?.textContent).toBe('校驗與原始碼 (2)');
     expect(search().value).toBe('');
     search().value = '原始碼';
     search().dispatchEvent(new Event('input'));
@@ -253,7 +253,7 @@ describe('ReleasePageController DOM integration', () => {
     await flushPromises();
     expect(document.querySelector('.grp-download')?.textContent).toBe('下載 macOS 版');
     expect(document.querySelector('.grp-count')?.textContent).toBe('3 個安裝檔');
-    expect(document.querySelector('.grp-notes-toggle')?.textContent).toBe('展開版本資訊');
+    expect(document.querySelector('.grp-notes-toggle')?.textContent).toBe('展開更新說明');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -585,7 +585,7 @@ describe('ReleasePageController DOM integration', () => {
     await flushPromises();
 
     expect(document.querySelector('.grp-count')?.textContent).toBe('3 installable');
-    expect(document.querySelector('.grp-meta-note')?.textContent).toContain('1 supporting file');
+    expect(document.querySelector('.grp-meta-note')?.textContent).toContain('1 extra file');
     expect(document.querySelector('[data-tab="meta"] .grp-tab-count')?.textContent).toBe('2');
     expect(document.querySelector('[data-tab="all"] .grp-tab-count')?.textContent).toBe('6');
     const search = document.querySelector<HTMLInputElement>('.grp-search-input')!;

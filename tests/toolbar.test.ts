@@ -33,8 +33,8 @@ describe('release toolbar', () => {
     const target = { os: 'windows', arch: 'x64' } as const;
     syncToolbar(bar, DEFAULT_SETTINGS, target, getMessages('en'),
       { repo: 'org/app', source: 'temporary', pinned: mac, target, automatic: false });
-    expect(bar.querySelector('.grp-platform-toggle')?.textContent).toContain('This visit');
-    expect(bar.querySelector('.grp-reset')?.textContent).toBe('Use pinned platform');
+    expect(bar.querySelector('.grp-platform-toggle')?.textContent).toContain('Temp');
+    expect(bar.querySelector('.grp-reset')?.textContent).toBe('Back to pinned');
     bar.querySelector<HTMLButtonElement>('.grp-pin')!.click();
     expect(apply).toHaveBeenLastCalledWith('pin');
     syncToolbar(bar, DEFAULT_SETTINGS, target, getMessages('en'),

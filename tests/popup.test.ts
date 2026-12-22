@@ -129,7 +129,7 @@ describe('popup platform selection', () => {
     expect(document.querySelector('#layout-label')?.textContent).toBe('默认布局');
     expect(document.querySelector('[data-layout=top]')?.textContent).toBe('置顶卡片');
     expect(document.querySelector('#language-label')?.textContent).toBe('语言');
-    expect(document.querySelector('#detected-platform')?.textContent).toBe('已检测到：macOS · Apple Silicon (arm64)');
+    expect(document.querySelector('#detected-platform')?.textContent).toBe('当前系统：macOS · Apple Silicon (arm64)');
     expect(document.querySelector('#enabled-toggle')?.getAttribute('aria-label')).toBe('启用 Release Pick for GitHub');
     expect(document.querySelector('#arch-select option')?.textContent).toBe('自动');
     for (const el of document.querySelectorAll('[data-i18n]')) expect(el.textContent?.trim()).toBeTruthy();
@@ -148,7 +148,7 @@ describe('popup platform selection', () => {
     language.dispatchEvent(new Event('change'));
     await settle();
     expect(mocks.saveSettings).toHaveBeenLastCalledWith({ language: 'zh-TW' });
-    expect(document.querySelector('#layout-label')?.textContent).toBe('預設版面配置');
+    expect(document.querySelector('#layout-label')?.textContent).toBe('預設版面');
     document.querySelector<HTMLInputElement>('#enabled-toggle')!.click();
     await settle();
     expect(document.getElementById('controls-body')?.inert).toBe(false);

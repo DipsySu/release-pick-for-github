@@ -96,11 +96,11 @@ describe('RepoSidebarController', () => {
     await flushPromises();
     const link = document.querySelector('.grp-sidebar-pick-btn');
     ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-TW' }, mac);
-    expect(document.querySelector('.grp-sidebar-pick-label')?.textContent).toContain('快速下載 · macOS');
-    expect(document.querySelector('.grp-sidebar-pick-more')?.textContent).toBe('查看全部 1 個安裝檔 →');
+    expect(document.querySelector('.grp-sidebar-pick-label')?.textContent).toContain('快捷下載 · macOS');
+    expect(document.querySelector('.grp-sidebar-pick-more')?.textContent).toBe('全部 1 個安裝檔 →');
     ctrl.update({ ...DEFAULT_SETTINGS, language: 'zh-CN' }, mac);
     expect(document.querySelector('.grp-sidebar-pick')?.getAttribute('lang')).toBe('zh-CN');
-    expect(document.querySelector('.grp-sidebar-pick-more')?.textContent).toBe('查看全部 1 个安装包 →');
+    expect(document.querySelector('.grp-sidebar-pick-more')?.textContent).toBe('全部 1 个安装包 →');
     expect(document.querySelector('.grp-sidebar-pick-btn')).toBe(link);
     expect(fetch).toHaveBeenCalledTimes(1);
   });

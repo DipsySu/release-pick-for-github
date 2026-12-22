@@ -44,12 +44,12 @@ describe('createSplitter', () => {
   it('uses the selected language for its accessible instructions', () => {
     splitter = createSplitter(boxBody, getMessages('zh-CN'));
     expect(splitter.lang).toBe('zh-CN');
-    expect(splitter.getAttribute('aria-label')).toBe('调整下载面板宽度');
+    expect(splitter.getAttribute('aria-label')).toBe('调整面板宽度');
     expect(splitter.title).toContain('方向键');
 
     syncSplitterLabels(splitter, getMessages('en'));
     expect(splitter.lang).toBe('en');
-    expect(splitter.getAttribute('aria-label')).toBe('Resize download panel');
+    expect(splitter.getAttribute('aria-label')).toBe('Resize panel');
   });
 
   it('resizes with the keyboard within bounds and resets with a double click', () => {

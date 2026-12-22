@@ -29,9 +29,9 @@ describe('extension language', () => {
     const en = getMessages('en');
     expect(en.files(0)).toBe('0 files');
     expect(en.files(1)).toBe('1 file');
-    expect(en.supporting(2)).toBe('2 supporting files');
-    expect(en.viewInstallers(1)).toBe('View 1 installable asset →');
-    expect(en.checksums(1)).toBe('1 checksum or source file');
+    expect(en.supporting(2)).toBe('2 extra files');
+    expect(en.viewInstallers(1)).toBe('See 1 installer →');
+    expect(en.checksums(1)).toBe('1 checksum / source');
     expect(getMessages('zh-TW').files(2)).toBe('2 個檔案');
     expect(getMessages('zh-CN').files(1)).toBe('1 个文件');
   });
