@@ -24,7 +24,7 @@ export function createPopover(trigger: HTMLButtonElement, label: string, align: 
     const room = Math.max(rect.top, window.innerHeight - rect.bottom);
     menu.classList.toggle('grp-centered', room < (menu.classList.contains('grp-platform-menu') ? 450 : 390));
     if (CSS.supports('top: anchor(bottom)')) return;
-    menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 328)) + 'px';
+    menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 338)) + 'px';
     const below = window.innerHeight - rect.bottom >= rect.top;
     menu.style.top = below ? rect.bottom + 5 + 'px' : 'auto';
     menu.style.bottom = below ? 'auto' : window.innerHeight - rect.top + 5 + 'px';

@@ -62,6 +62,16 @@ describe('cross-device actions', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('keeps a menu inside a narrow window where the browser cannot anchor it to its button', () => {
+    vi.stubGlobal('CSS', { supports: () => false });
+    vi.stubGlobal('innerWidth', 390);
+    const menu = panel([apk]).querySelector<HTMLElement>('.grp-qr-menu')!;
+    document.querySelector('.grp-qr')!.getBoundingClientRect = () => new DOMRect(300, 100, 32, 32);
+    menu.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
+    expect(menu.style.left).toBe('52px'); // Its right edge is 330 px further, within the window.
+    expect(menu.style.top).toBe('137px');
+  });
+
   it('copies a command for exactly the selected result, with optional integrity verification', async () => {
     const digest = 'f'.repeat(64);
     const el = panel([linux, { ...file('tool-linux-x64.deb'), digest: 'sha256:' + digest }]);

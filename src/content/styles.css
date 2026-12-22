@@ -106,7 +106,8 @@
 .grp-menu.grp-menu--right { right: anchor(right); }
 .grp-menu.grp-menu--left { left: anchor(left); }
 @media (max-width: 540px) {
-  .grp-menu[popover] { left: 50%; right: auto; transform: translateX(-50%); }
+  /* Centered in the full width. With only half of it as room, a wider menu would never open above its button. */
+  .grp-menu[popover] { left: 0; right: 0; margin-inline: auto; }
 }
 .grp-menu.grp-settings-menu { width: min(262px, 100vw - 18px); }
 .grp-settings-menu label, .grp-platform-line, .grp-platform-line > span,
