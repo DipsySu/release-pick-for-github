@@ -28,12 +28,12 @@ jobs:
       - name: Package and validate the extension
         run: |
           mkdir release
-          python3 scripts/package-extension.py "$GITHUB_REF_NAME" release/github-release-pick-chrome.zip
+          python3 scripts/package-extension.py "$GITHUB_REF_NAME" release/release-pick-for-github-chrome.zip
           if [[ -f ".github/releases/$GITHUB_REF_NAME.md" ]]; then
             cp ".github/releases/$GITHUB_REF_NAME.md" release/notes.md
           fi
           cd release
-          sha256sum github-release-pick-chrome.zip > github-release-pick-chrome.zip.sha256
+          sha256sum release-pick-for-github-chrome.zip > release-pick-for-github-chrome.zip.sha256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chrome-release
@@ -55,13 +55,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum --check github-release-pick-chrome.zip.sha256
-          unzip -tq github-release-pick-chrome.zip
+          sha256sum --check release-pick-for-github-chrome.zip.sha256
+          unzip -tq release-pick-for-github-chrome.zip
           notes=(--generate-notes)
           if [[ -f notes.md ]]; then
-            printf '\n## SHA-256\n\n```text\n%s\n```\n' "$(cat github-release-pick-chrome.zip.sha256)" >> notes.md
+            printf '\n## SHA-256\n\n```text\n%s\n```\n' "$(cat release-pick-for-github-chrome.zip.sha256)" >> notes.md
             notes=(--notes-file notes.md)
           fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Release Pick for GitHub $GITHUB_REF_NAME" "${notes[@]}" \
-            github-release-pick-chrome.zip github-release-pick-chrome.zip.sha256
+            release-pick-for-github-chrome.zip release-pick-for-github-chrome.zip.sha256

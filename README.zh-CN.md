@@ -11,7 +11,7 @@
   <a href="README.md">English</a> · <strong>简体中文</strong>
   &nbsp; | &nbsp;
   <a href="https://dipsysu.github.io/release-pick-for-github/zh/">在线演示</a> ·
-  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><strong>下载 Chrome 扩展 ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><strong>下载 Chrome 扩展 ZIP</strong></a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">版本说明</a>
 </p>
 
@@ -21,7 +21,7 @@
 
 ## 安装到 Chrome
 
-1. [下载 `github-release-pick-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip)，解压到一个可以长期保留的文件夹。GitHub 自动生成的 **Source code** 压缩包需要自行构建。
+1. [下载 `release-pick-for-github-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip)，解压到一个可以长期保留的文件夹。GitHub 自动生成的 **Source code** 压缩包需要自行构建。
 2. 在桌面版 Chrome 地址栏输入 `chrome://extensions`，打开右上角的「开发者模式」。
 3. 点击「加载未打包的扩展程序」，选择解压后直接包含 `manifest.json` 的文件夹。
 4. 打开 [RustDesk 版本列表](https://github.com/rustdesk/rustdesk/releases)，或刷新已打开的 GitHub 标签页。第一个版本上方会出现 **Release Pick** 工具栏。
@@ -93,7 +93,7 @@ npm test
 npm run build
 ```
 
-按上面的安装步骤加载生成的 `dist/` 目录。如需按发布工作流的方式打包，在 Git 仓库中使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.2 github-release-pick-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。ZIP 内的文件日期取自当前提交，也可以用环境变量 `SOURCE_DATE_EPOCH` 指定。
+按上面的安装步骤加载生成的 `dist/` 目录。如需按发布工作流的方式打包，在 Git 仓库中使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.2 release-pick-for-github-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。ZIP 内的文件日期取自当前提交，也可以用环境变量 `SOURCE_DATE_EPOCH` 指定。
 
 推送形如 `v0.2.2` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
 

@@ -11,7 +11,7 @@
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
   &nbsp; | &nbsp;
   <a href="https://dipsysu.github.io/release-pick-for-github/">Live demo</a> ·
-  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip"><strong>Download Chrome ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><strong>Download Chrome ZIP</strong></a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">Release notes</a>
 </p>
 
@@ -21,7 +21,7 @@
 
 ## Install in Chrome
 
-1. [Download `github-release-pick-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/github-release-pick-chrome.zip) and extract it to a folder you can keep. GitHub's **Source code** archives require a separate build.
+1. [Download `release-pick-for-github-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip) and extract it to a folder you can keep. GitHub's **Source code** archives require a separate build.
 2. Open `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 4. Open [RustDesk Releases](https://github.com/rustdesk/rustdesk/releases) or refresh an existing GitHub tab. Look for **Release Pick** above the first release.
@@ -93,7 +93,7 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.2 github-release-pick-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
+Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.2 release-pick-for-github-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
 
 Pushing a stable version tag such as `v0.2.2` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 
