@@ -145,7 +145,7 @@ describe('website demo', () => {
 
     await choose('linux', 'arm64');
     expect(marked('pick')).toEqual([`LocalSend-${tag.slice(1)}-linux-arm-64.deb`]);
-    expect($('.grp-platform-toggle').textContent).toContain('This visit');
+    expect($('.grp-platform-toggle').textContent).toContain('Temp');
     expect(document.querySelectorAll('.grp-panel')).toHaveLength(1);
     await choose('linux', 'x64'); // The same system with another processor.
     expect(marked('pick')).toEqual([`LocalSend-${tag.slice(1)}-linux-x86-64.AppImage`]);
@@ -161,7 +161,7 @@ describe('website demo', () => {
   it('pins and unpins a platform without the storage of an extension', async () => {
     await open(chinese, windows);
     await choose('linux', 'x64');
-    expect($('.grp-platform-toggle').textContent).toContain('仅本次');
+    expect($('.grp-platform-toggle').textContent).toContain('临时');
     $('.grp-pin').click();
     await settle();
     expect($('.grp-platform-toggle').dataset.source).toBe('pinned');

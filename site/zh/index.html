@@ -55,13 +55,13 @@
 
         <h1><span>25 个文件，</span><span>你只需要一个</span></h1>
         <div class="pitch">
-          <p>GitHub 的版本页会列出各个平台的所有安装包。Release Pick 是一款 <span class="whole">Chrome 扩展</span>，把适合你电脑的那一个放到最上面。</p>
+          <p>GitHub 版本页会把所有平台和架构的包全堆在一起。Release Pick 是个 <span class="whole">Chrome 扩展</span>，直接把适合你电脑的那个拎到最上面。</p>
           <div class="actions">
             <a class="button" id="get" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->下载 Chrome 扩展</a>
-            <p>免费，适用于电脑版 Chrome。<a href="#install">安装方法</a></p>
+            <p>免费，支持电脑版 Chrome。<a href="#install">怎么安装</a></p>
           </div>
         </div>
-        <p class="try"><b>在这里试一试。</b>换一个系统，上面的标记会跟着移动，也可以点开<b>浏览文件</b>。</p>
+        <p class="try"><b>直接点着试试。</b>切个系统，上面的高亮会跟着动，也能点开<b>浏览文件</b>。</p>
       </div>
 
       <div class="stage">
@@ -71,8 +71,8 @@
             <noscript><img src="../../docs/screenshots/localsend-zh.png" width="1385" height="1101" alt="GitHub 版本页上的 Release Pick，在 Mac 上推荐 DMG 文件。"></noscript>
           </section>
           <div class="demo-note">
-            <p>这就是扩展的真实界面，使用 LocalSend 的文件列表。</p>
-            <p id="demo-clicked" role="status" data-text="这里只是演示。在 GitHub 上，点击这个链接会下载 {file}。"></p>
+            <p>上面就是扩展的真实界面，数据取自 LocalSend。</p>
+            <p id="demo-clicked" role="status" data-text="这里只是演示。真在 GitHub 上点，会直接下载 {file}。"></p>
           </div>
         </div>
       </div>
@@ -84,7 +84,7 @@
       <div class="device">
         <div>
           <h3>手机</h3>
-          <p>点击 Android 文件旁的二维码图标，用手机扫码下载。二维码在你的电脑上生成，内容就是 GitHub 的下载链接。</p>
+          <p>点 Android 文件旁的二维码图标，手机扫一下就行。二维码在本地生成，直接打开 GitHub 下载链接。</p>
         </div>
         <div>
           <p class="file"><span class="dot"></span>LocalSend-1.19.1-android-arm64v8.apk</p>
@@ -94,8 +94,8 @@
 
       <div class="device">
         <div>
-          <h3>Linux 电脑</h3>
-          <p>点击终端图标，复制 <code>curl</code> 下载命令，在 WSL 中也能用。GitHub 提供 <span class="whole">SHA-256</span> 校验值时，命令还会校验文件。</p>
+          <h3>Linux 机器</h3>
+          <p>点终端图标复制 <code>curl</code> 命令（WSL 也能用）。如果 GitHub 提供了 <span class="whole">SHA-256</span> 校验值，命令会自动顺带校验。</p>
         </div>
         <div>
           <p class="file"><span class="dot"></span>LocalSend-1.19.1-linux-x86-64.AppImage</p>
@@ -106,26 +106,26 @@
       <div class="device">
         <div>
           <h3>另一台电脑</h3>
-          <p>在工具栏中选择它的系统。如果某个仓库的文件总是用在同一台机器上，可以在这个仓库固定平台。</p>
+          <p>在工具栏选它的系统。要是某个仓库的包总给同一台机器下，直接固定在这里。</p>
         </div>
         <div>
           <p class="file"><span class="dot"></span>LocalSend-1.19.1-windows-x86-64.exe</p>
           <ul class="states">
-            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small>仅本次</small><!-- fill:icon chevronDown --></span></span>刷新页面或离开仓库后失效</li>
-            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small><!-- fill:icon pin --></small><!-- fill:icon chevronDown --></span></span>已固定，每次打开这个仓库都会选中</li>
+            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small>临时</small><!-- fill:icon chevronDown --></span></span>刷新或离开仓库后还原</li>
+            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small><!-- fill:icon pin --></small><!-- fill:icon chevronDown --></span></span>已固定，每次进这个仓库都会自动选中</li>
           </ul>
         </div>
       </div>
 
-      <p class="aside">二维码和下载命令仅适用于公开仓库。</p>
+      <p class="aside">二维码和 curl 命令只在公开仓库显示。</p>
     </section>
 
     <section class="wrap split">
       <h2><span>左边看更新日志，</span><span>右边选文件</span></h2>
-      <p>分栏视图把文件放在更新日志旁边。版本列表中过长的日志会自动折叠，点击即可展开。选择<b>原生布局</b>，随时可以换回 GitHub 自己的样子。</p>
+      <p>切到分栏，文件列表就在更新日志旁边。列表页太长的日志会先折起来，点一下再展开；想看 GitHub 原样随时切回<b>原生</b>。</p>
       <figure>
         <img src="../../docs/screenshots/imhex-split-zh.png" width="2356" height="1574" loading="lazy" decoding="async" alt="深色模式下的 GitHub 版本页。左边是带图片的更新日志，右边是 Release Pick 推荐的 AppImage 和四条搜索结果。">
-        <figcaption>分栏视图中的 ImHex 1.38.1，正在搜索 AppImage</figcaption>
+        <figcaption>ImHex 1.38.1 分栏效果，搜索 AppImage</figcaption>
       </figure>
     </section>
 
@@ -135,22 +135,22 @@
         <div class="ledger">
           <div>
             <h3>读取</h3>
-            <p>github.com 的版本页和仓库首页、你的操作系统和处理器架构，以及 Chrome 的界面语言。Chrome 不允许它访问其他网站。</p>
+            <p>github.com 的版本页和仓库首页、你的系统和架构，以及 Chrome 语言。别的网站它碰不到。</p>
           </div>
           <div>
             <h3>保存</h3>
-            <p>你的设置。登录 Chrome 后，这些设置可能还会保存到你的 Google 账号。固定的平台只保存在当前设备。</p>
+            <p>你的偏好设置（登录 Chrome 的话会跟着账号同步）。按仓库固定的平台只留在本地。</p>
           </div>
           <div>
             <h3>发送</h3>
-            <p>只向 GitHub 请求文件列表，与 GitHub 页面自己发出的请求一样。扩展不会向开发者或其他人发送任何内容。</p>
+            <p>只向 GitHub 拉一次文件列表，和页面自己发的请求一样，不往开发者或任何第三方发数据。</p>
           </div>
           <div>
             <h3>无法判断</h3>
-            <p>文件里面是什么。推荐依据的是文件名和格式，下载前请看一下文件名，尤其是没有注明处理器架构的时候。</p>
+            <p>文件里面装了什么。推荐全靠文件名和格式猜，作者没写架构的时候记得自己扫一眼。</p>
           </div>
         </div>
-        <p class="aside">扩展没有统计分析，也没有广告。详情见<a href="https://github.com/DipsySu/release-pick-for-github/blob/main/PRIVACY.md#隐私政策">隐私政策</a>。</p>
+        <p class="aside">没接统计，也没广告。详见<a href="https://github.com/DipsySu/release-pick-for-github/blob/main/PRIVACY.md#隐私政策">隐私政策</a>。</p>
       </div>
     </section>
 
@@ -158,28 +158,28 @@
       <div class="wrap">
         <div>
           <h2>安装到 Chrome</h2>
-          <p>扩展还没有上架 Chrome 应用商店，需要手动安装。</p>
+          <p>还没上架应用商店，先手动加载一下。</p>
           <a class="button" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->下载 ZIP</a>
         </div>
         <ol>
           <li>
             <h3>解压 ZIP</h3>
-            <p>把文件夹放在固定的位置，Chrome 会从那里加载扩展。</p>
+            <p>放进一个不会被顺手删掉的文件夹，Chrome 会一直从这里读取。</p>
           </li>
           <li>
             <h3>打开扩展程序页面</h3>
-            <p>在 Chrome 地址栏输入 <code>chrome://extensions</code> <span id="copy-address"><span class="unseen grp-copy-status" role="status"></span></span> 并启用<b>开发者模式</b>。</p>
+            <p>地址栏输 <code>chrome://extensions</code> <span id="copy-address"><span class="unseen grp-copy-status" role="status"></span></span>，打开右上角<b>开发者模式</b>。</p>
           </li>
           <li>
             <h3>加载文件夹</h3>
-            <p>点击<b>加载未打包的扩展程序</b>，选择包含 <code>manifest.json</code> 的文件夹。</p>
+            <p>点<b>加载已解压的扩展程序</b>，选中里面直接有 <code>manifest.json</code> 的那个文件夹。</p>
           </li>
           <li>
             <h3>打开一个版本页</h3>
-            <p>可以先试试 <a href="https://github.com/localsend/localsend/releases">LocalSend</a>，Release Pick 会出现在第一个版本上方。</p>
+            <p>比如 <a href="https://github.com/localsend/localsend/releases">LocalSend</a>，第一个版本上面就能看到 Release Pick。</p>
           </li>
         </ol>
-        <p class="aside">更新时，替换文件夹中的文件，点击扩展卡片上的<b>重新加载</b>，然后刷新已打开的 GitHub 页面。</p>
+        <p class="aside">更新时覆盖解压到同一个目录，点扩展卡片上的<b>重新加载</b>，再刷新 GitHub 页面。</p>
       </div>
     </section>
   </main>

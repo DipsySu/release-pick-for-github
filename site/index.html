@@ -84,7 +84,7 @@
       <div class="device">
         <div>
           <h3>Your phone</h3>
-          <p>Click the QR icon next to an Android file and scan the code. It is drawn on your computer and opens GitHub’s own download link.</p>
+          <p>Click the QR icon next to an Android APK and scan it with your phone. Generated locally, straight to GitHub’s download link.</p>
         </div>
         <div>
           <p class="file"><span class="dot"></span>LocalSend-1.19.1-android-arm64v8.apk</p>
@@ -95,7 +95,7 @@
       <div class="device">
         <div>
           <h3>A Linux machine</h3>
-          <p>Click the terminal icon to copy a <code>curl</code> command, which also works in WSL. If GitHub lists a <span class="whole">SHA-256</span> digest, the command checks the file as well.</p>
+          <p>Click the terminal icon to copy a <code>curl</code> command (works in WSL too). When GitHub lists a <span class="whole">SHA-256</span> digest, it checks the file automatically.</p>
         </div>
         <div>
           <p class="file"><span class="dot"></span>LocalSend-1.19.1-linux-x86-64.AppImage</p>
@@ -106,23 +106,23 @@
       <div class="device">
         <div>
           <h3>Another computer</h3>
-          <p>Choose its system in the toolbar. If a repository’s files always go to the same machine, pin the platform for that repository.</p>
+          <p>Pick its OS in the toolbar. If you always grab builds from a repo for the same machine, pin it there.</p>
         </div>
         <div>
           <p class="file"><span class="dot"></span>LocalSend-1.19.1-windows-x86-64.exe</p>
           <ul class="states">
-            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small>This visit</small><!-- fill:icon chevronDown --></span></span>Until you reload the page or leave the repository</li>
-            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small><!-- fill:icon pin --></small><!-- fill:icon chevronDown --></span></span>Pinned, so it is chosen each time you open the repository</li>
+            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small>Temp</small><!-- fill:icon chevronDown --></span></span>Until you reload the page or leave the repo</li>
+            <li><span class="grp-toolbar" aria-hidden="true"><span class="grp-platform-toggle"><!-- fill:icon windows --><span>Windows · x64</span><small><!-- fill:icon pin --></small><!-- fill:icon chevronDown --></span></span>Pinned—used every time you open this repo</li>
           </ul>
         </div>
       </div>
 
-      <p class="aside">QR codes and commands appear only in public repositories.</p>
+      <p class="aside">QR codes and curl commands are only shown on public repos.</p>
     </section>
 
     <section class="wrap split">
       <h2><span>Notes on the left,</span> <span>files on the right</span></h2>
-      <p>Split view keeps the files beside the release notes. In release lists, long notes are folded until you open them. <b>Native</b> brings back GitHub’s own layout at any time.</p>
+      <p>Split view puts files right next to the release notes. Long notes on release lists stay folded until you click them. Switch to <b>Native</b> anytime to get GitHub’s default layout back.</p>
       <figure>
         <img src="../docs/screenshots/imhex-split-en.png" width="2356" height="1574" loading="lazy" decoding="async" alt="A GitHub release page in dark mode. Release notes with a picture are on the left. On the right, Release Pick recommends an AppImage and lists four search results.">
         <figcaption>ImHex 1.38.1 in split view, with a search for AppImage</figcaption>
@@ -135,22 +135,22 @@
         <div class="ledger">
           <div>
             <h3>Reads</h3>
-            <p>Release pages and repository home pages on github.com, your operating system and CPU, and Chrome’s language. Chrome gives it no access to other websites.</p>
+            <p>Release and repo pages on github.com, your OS and arch, and Chrome’s language. It can’t access any other site.</p>
           </div>
           <div>
             <h3>Saves</h3>
-            <p>Your settings. If you are signed in to Chrome, it may also save them in your Google Account. Platforms you pin stay on this device.</p>
+            <p>Your settings (synced by Chrome if you’re signed in). Pinned platforms stay on this device.</p>
           </div>
           <div>
             <h3>Sends</h3>
-            <p>A request to GitHub for the list of files, like the one GitHub’s own page makes. The extension sends nothing to the developer or to anyone else.</p>
+            <p>A request to GitHub for the asset list, just like GitHub’s own page. Nothing goes to us or anyone else.</p>
           </div>
           <div>
             <h3>Cannot know</h3>
-            <p>What is inside a file. The extension goes by names and formats, so look at the name before you download, especially if it does not mention a CPU.</p>
+            <p>What’s inside a file. Matching uses filenames and extensions, so double-check before downloading—especially if the arch isn’t listed.</p>
           </div>
         </div>
-        <p class="aside">There are no analytics and no ads. Details are in the <a href="https://github.com/DipsySu/release-pick-for-github/blob/main/PRIVACY.md">privacy policy</a>.</p>
+        <p class="aside">No analytics, no ads. Details are in the <a href="https://github.com/DipsySu/release-pick-for-github/blob/main/PRIVACY.md">privacy policy</a>.</p>
       </div>
     </section>
 
@@ -158,13 +158,13 @@
       <div class="wrap">
         <div>
           <h2>Install it in Chrome</h2>
-          <p>The extension is not in the Chrome Web Store yet, so you add it by hand.</p>
+          <p>Not on the Chrome Web Store yet, so load it unpacked.</p>
           <a class="button" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->Download ZIP</a>
         </div>
         <ol>
           <li>
             <h3>Unpack the ZIP</h3>
-            <p>Put the folder somewhere permanent. Chrome loads the extension from there.</p>
+            <p>Put the folder somewhere you won’t delete it—Chrome loads the extension from there.</p>
           </li>
           <li>
             <h3>Open the extensions page</h3>
@@ -179,7 +179,7 @@
             <p>Try <a href="https://github.com/localsend/localsend/releases">LocalSend</a>. Release Pick appears above the first release.</p>
           </li>
         </ol>
-        <p class="aside">To update, replace the files in the folder, click <b>Reload</b> on the extension’s card, then refresh your open GitHub tabs.</p>
+        <p class="aside">To update, overwrite the folder with the new ZIP, click <b>Reload</b> on the extension card, and refresh your GitHub tabs.</p>
       </div>
     </section>
   </main>
