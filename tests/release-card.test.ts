@@ -43,7 +43,7 @@ describe('download action and file browser', () => {
     });
     expect(panel.querySelector('.grp-download')?.getAttribute('aria-label')).toBe('下载预发布版，tool-windows-64.zip');
     expect(panel.querySelector('.grp-stable-link')?.textContent).toBe('最新正式版');
-    expect(panel.querySelector('.grp-alternatives-toggle')?.getAttribute('title')).toBe('Windows x64 其他版本');
+    expect(panel.querySelector('.grp-alternatives-toggle')?.getAttribute('title')).toBe('Windows x64 的其他安装包');
     const input = panel.querySelector<HTMLInputElement>('input')!;
     input.value = '<code>中文</code>';
     input.dispatchEvent(new Event('input'));

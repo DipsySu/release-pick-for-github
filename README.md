@@ -71,14 +71,14 @@ On public repositories, these actions appear inside **Browse files** without cha
 
 Try [ImHex v1.38.1](https://github.com/WerWolv/ImHex/releases/tag/v1.38.1) with **Linux · x64** selected. Searching for `AppImage` also finds the related `.zsync` files. The recommended download remains the AppImage.
 
-### Settings and Quick Pick
+### Settings and quick download
 
 | Extension popup | Repository sidebar |
 | --- | --- |
-| <img src="docs/screenshots/settings-en.png" width="320" alt="A Mac using automatic defaults with Windows x64 pinned for this repository"> | <img src="docs/screenshots/sidebar-en.png" width="296" alt="Quick Pick for the RustDesk Windows x64 installer in the Releases sidebar"> |
+| <img src="docs/screenshots/settings-en.png" width="320" alt="A Mac using automatic defaults with Windows x64 pinned for this repository"> | <img src="docs/screenshots/sidebar-en.png" width="296" alt="Quick download of the RustDesk Windows x64 installer in the Releases sidebar"> |
 
 - **Language** follows Chrome by default. Switch to English, 简体中文 or 繁體中文 in the popup. Open tabs keep their search, selected group and expanded notes. Published filenames and release notes stay in their original language.
-- **Quick Pick** adds a direct download under **Releases** on a repository homepage when a matching file is available. The toolbar gear and the popup let you turn it off or disable long-note folding on release lists.
+- **Quick download** adds a direct download under **Releases** on a repository homepage when a matching file is available. The toolbar gear and the popup let you turn it off or disable long-note folding on release lists.
 - **Keyboard and motion** — Use the arrow keys to switch file tabs. On narrow panels, **More** lists additional platforms. Focusing a link hidden in folded notes reveals it. The interface respects reduced motion preferences.
 
 ## Access and privacy

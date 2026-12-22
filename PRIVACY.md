@@ -42,7 +42,7 @@ The use of information received from Chrome APIs and from GitHub pages adheres t
 ## Your choices
 
 - Turn off the extension in its popup. It then no longer changes GitHub pages or requests file lists.
-- Turn off **Repo sidebar quick pick**. The extension then requests no file lists on repository home pages.
+- Turn off the download button in the repository sidebar. The extension then requests no file lists on repository home pages.
 - Unpin a platform to delete the stored repository name.
 - Remove the extension to delete its data from your device. If you are signed in to Chrome, you can delete the Chrome data in your Google Account at [chrome.google.com/data](https://chrome.google.com/data).
 
@@ -104,7 +104,7 @@ GitHub 依据其[隐私声明](https://docs.github.com/en/site-policy/privacy-po
 ## 你可以做什么
 
 - 在扩展弹窗中关闭扩展。关闭后，扩展不再改动 GitHub 页面，也不再请求文件列表。
-- 关闭「侧栏快速下载」。关闭后，扩展不再在仓库首页请求文件列表。
+- 关闭仓库侧栏的下载按钮。关闭后，扩展不再在仓库首页请求文件列表。
 - 取消固定平台，即可删除已保存的仓库名称。
 - 移除扩展，即可删除它在你设备上的数据。如果你登录了 Chrome，可以在 [chrome.google.com/data](https://chrome.google.com/data) 删除 Google 账号中的 Chrome 数据。
 
