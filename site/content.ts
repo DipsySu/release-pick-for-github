@@ -24,6 +24,7 @@ function find(name: string): AssetItem {
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 const parts: Record<string, (value: string) => string> = {
+  tag: () => escape(tag),
   files: () => files.map((file) => `<li>${escape(file.name)}</li>`).join('\n'),
   icon: (name) => {
     if (!Object.hasOwn(ICONS, name)) throw new Error(`There is no icon named "${name}"`);

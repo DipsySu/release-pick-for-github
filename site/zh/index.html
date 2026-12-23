@@ -84,6 +84,46 @@
       </div>
     </section>
 
+    <section class="wrap compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">还在往下翻，找下载按钮？</h2>
+      <p>同一个版本页，装上 Release Pick，适合你的安装包就在最上面。</p>
+      <figure>
+        <div class="compare-frame">
+          <div class="compare-tools" role="group" aria-label="对比截图">
+            <button type="button" class="compare-before">GitHub 原生页面</button>
+            <button type="button" class="compare-reset"><!-- fill:icon layoutSplit -->对比</button>
+            <button type="button" class="compare-after"><img src="../icon.svg" width="19" height="19" alt="">启用 Release Pick</button>
+          </div>
+          <div class="compare-stage">
+            <div class="compare-view">
+              <b>GitHub 原生页面</b>
+              <picture>
+                <source media="(max-width: 700px)" srcset="../../docs/screenshots/compare-before-mobile.png" width="720" height="992">
+                <img src="../../docs/screenshots/compare-before.png" width="1920" height="960" loading="lazy" decoding="async" alt="更新日志占满了画面，文件列表还在下方。">
+              </picture>
+            </div>
+            <div class="compare-view">
+              <b>启用 Release Pick</b>
+              <picture>
+                <source media="(max-width: 700px)" srcset="../../docs/screenshots/compare-after-zh-mobile.png" width="720" height="992">
+                <img src="../../docs/screenshots/compare-after-zh.png" width="1920" height="960" loading="lazy" decoding="async" alt="下载 macOS 版的按钮出现在更新日志上方，推荐文件是 LocalSend-1.19.1.dmg。">
+              </picture>
+            </div>
+            <input class="compare-range" type="range" min="0" max="100" value="40" aria-label="GitHub 原生页面显示比例" aria-describedby="compare-help">
+            <span class="compare-handle" aria-hidden="true"></span>
+            <button class="compare-toggle" type="button" aria-describedby="compare-help"></button>
+          </div>
+        </div>
+        <figcaption>
+          <span>LocalSend <!-- fill:tag --> · macOS</span>
+          <span id="compare-help">
+            <span>拖动分隔线，或用键盘 ← → 对比。</span>
+            <span>轻点截图，切换前后效果。</span>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+
     <section class="wrap devices">
       <h2>给其他设备下载</h2>
 

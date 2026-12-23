@@ -104,6 +104,8 @@ npm run build
 
 [产品介绍页](https://dipsysu.github.io/release-pick-for-github/zh/)的代码在 `site/`，页面中的演示直接运行扩展自己的界面代码，文件列表取自 LocalSend 的一个版本。`npm run site` 启动本地预览，`npm run build:site` 将页面生成到 `site-dist/`。改动推送到 `main` 后，[网站工作流](.github/workflows/pages.yml)会将其发布到 GitHub Pages。
 
+更新前后对比图时，先运行 `npm run build`，再运行 `node scripts/render-compare.mjs`。如果 Chrome 不在 macOS 默认安装位置，用 `CHROME_BIN` 指定可执行文件。脚本会用桌面和窄屏两种宽度截取同一版本。若 GitHub 列表首个版本与[演示数据](site/localsend.json)不符，脚本会停止并保留原图。
+
 本文截图均来自桌面版 Chrome 加载解压后扩展的实测。还可以用 [PowerToys](https://github.com/microsoft/PowerToys/releases) 试折叠长日志，用 [Alacritty](https://github.com/alacritty/alacritty/releases) 试复制校验值，用 [scrcpy](https://github.com/Genymobile/scrcpy/releases) 检查不同架构的文件匹配。
 
 <details>

@@ -8,6 +8,7 @@ import { detectUserPlatform } from '../src/core/platform';
 import { RepoPlatform, type PlatformAction } from '../src/core/repo-platform';
 import { DEFAULT_SETTINGS, type Language, type OrganizedAssets, type PlatformInfo } from '../src/types';
 import { files, repo } from './content';
+import { setupComparison } from './comparison';
 
 const m = getMessages(document.documentElement.lang as Language);
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!;
@@ -116,6 +117,7 @@ async function startDemo() {
 }
 
 void startDemo();
+setupComparison($('.compare'));
 
 $('#copy-address').append(copyButton('chrome://extensions', m, m.copyLink, m.copyLink, m.copied));
 

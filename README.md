@@ -104,6 +104,8 @@ Pushing a stable version tag such as `v0.2.3` starts the [release workflow](.git
 
 The [website](https://dipsysu.github.io/release-pick-for-github/) is in `site/`. Its demo runs the extension's own interface with the file list of one LocalSend release. `npm run site` starts a local preview, and `npm run build:site` writes the pages to `site-dist/`. When a change reaches `main`, the [website workflow](.github/workflows/pages.yml) publishes it on GitHub Pages.
 
+To refresh the before-and-after screenshots, run `npm run build` and then `node scripts/render-compare.mjs`. Set `CHROME_BIN` if Chrome is outside its default macOS location. The script captures the same release at desktop and narrow widths. If the first release on GitHub no longer matches [the demo](site/localsend.json), it stops and keeps the previous images.
+
 The screenshots above were captured in desktop Chrome with the unpacked extension. Other useful test cases include [PowerToys](https://github.com/microsoft/PowerToys/releases) for long notes, [Alacritty](https://github.com/alacritty/alacritty/releases) for digest copying, and [scrcpy](https://github.com/Genymobile/scrcpy/releases) for architecture naming.
 
 <details>

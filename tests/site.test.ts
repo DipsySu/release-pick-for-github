@@ -58,6 +58,32 @@ describe('website content', () => {
     }
   });
 
+  it.each([
+    ['en', english, 'Still scrolling for the download?', '../docs/screenshots/compare-before.png', '../docs/screenshots/compare-after-en.png'],
+    ['zh-CN', chinese, '还在往下翻，找下载按钮？', '../../docs/screenshots/compare-before.png', '../../docs/screenshots/compare-after-zh.png'],
+  ] as const)('uses localized, responsive comparison screenshots (%s)',
+    (_language, html, heading, before, after) => {
+      const comparison = parse(html).querySelector<HTMLElement>('.compare')!;
+      expect(comparison.querySelector('h2')?.textContent?.trim()).toBe(heading);
+      expect(comparison.innerHTML).not.toMatch(/incognito|无痕/i);
+      expect(comparison.querySelector('figcaption')?.textContent).toContain(tag);
+      const pictures = comparison.querySelectorAll('picture');
+      expect(pictures).toHaveLength(2);
+      for (const [index, picture] of pictures.entries()) {
+        const image = picture.querySelector('img')!;
+        const src = index === 0 ? before : after;
+        expect(image.getAttribute('src')).toBe(src);
+        expect(image.alt).toBeTruthy();
+        expect(image.width).toBe(1920);
+        expect(image.height).toBe(960);
+        const source = picture.querySelector('source')!;
+        expect(source.media).toBe('(max-width: 700px)');
+        expect(source.srcset).toBe(src.replace('.png', '-mobile.png'));
+        expect(source.getAttribute('width')).toBe('720');
+        expect(source.getAttribute('height')).toBe('992');
+      }
+    });
+
   // Chrome's own names in both languages. The extension cannot be installed without these buttons.
   it.each([
     ['en', english, ['Developer mode', 'Load unpacked', 'Reload']],
@@ -146,6 +172,15 @@ describe('website demo', () => {
     await settle();
   };
 
+  function mockScreen() {
+    const query = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal('matchMedia', () => query);
+    return (matches: boolean) => {
+      query.matches = matches;
+      query.dispatchEvent(new Event('change'));
+    };
+  }
+
   beforeEach(() => {
     vi.resetModules();
     vi.stubGlobal('chrome', undefined);
@@ -177,6 +212,55 @@ describe('website demo', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('compares native and enhanced releases with keyboard controls and a mobile tap', async () => {
+    const resize = mockScreen();
+    await open(english, windows);
+    const comparison = $('.compare');
+    const range = $<HTMLInputElement>('.compare-range');
+    const before = $('.compare-before');
+    const after = $('.compare-after');
+    const reset = $('.compare-reset');
+    const toggle = $('.compare-toggle');
+    const percentage = () => comparison.style.getPropertyValue('--before');
+
+    expect(range).toMatchObject({ min: '0', max: '100', value: '40' });
+    expect(percentage()).toBe('40%');
+    expect(before.getAttribute('aria-pressed')).toBe('false');
+    expect(after.getAttribute('aria-pressed')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBeTruthy();
+
+    range.value = '67';
+    range.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(percentage()).toBe('67%');
+    expect(range.getAttribute('aria-valuetext')).toContain('67');
+
+    before.click();
+    expect(percentage()).toBe('100%');
+    expect(before.getAttribute('aria-pressed')).toBe('true');
+    expect(after.getAttribute('aria-pressed')).toBe('false');
+    after.click();
+    expect(percentage()).toBe('0%');
+    reset.click();
+    expect(percentage()).toBe('40%');
+
+    range.value = '58';
+    range.dispatchEvent(new Event('input'));
+    resize(true);
+    expect(percentage()).toBe('0%');
+    toggle.click();
+    expect(percentage()).toBe('100%');
+    expect(before.getAttribute('aria-pressed')).toBe('true');
+    toggle.click();
+    expect(percentage()).toBe('0%');
+    before.click();
+    resize(false);
+    expect(percentage()).toBe('58%');
+    resize(true);
+    expect(percentage()).toBe('100%');
+    after.click();
+    expect(percentage()).toBe('0%');
   });
 
   it('marks the file for the visitor and follows the platform menu', async () => {

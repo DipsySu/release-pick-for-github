@@ -84,6 +84,46 @@
       </div>
     </section>
 
+    <section class="wrap compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Still scrolling for the download?</h2>
+      <p>Release Pick puts the right file at the top of every release.</p>
+      <figure>
+        <div class="compare-frame">
+          <div class="compare-tools" role="group" aria-label="Compare screenshots">
+            <button type="button" class="compare-before">GitHub default</button>
+            <button type="button" class="compare-reset"><!-- fill:icon layoutSplit -->Compare</button>
+            <button type="button" class="compare-after"><img src="./icon.svg" width="19" height="19" alt="">With Release Pick</button>
+          </div>
+          <div class="compare-stage">
+            <div class="compare-view">
+              <b>GitHub default</b>
+              <picture>
+                <source media="(max-width: 700px)" srcset="../docs/screenshots/compare-before-mobile.png" width="720" height="992">
+                <img src="../docs/screenshots/compare-before.png" width="1920" height="960" loading="lazy" decoding="async" alt="The release notes fill the screen. The file list is further down the page.">
+              </picture>
+            </div>
+            <div class="compare-view">
+              <b>With Release Pick</b>
+              <picture>
+                <source media="(max-width: 700px)" srcset="../docs/screenshots/compare-after-en-mobile.png" width="720" height="992">
+                <img src="../docs/screenshots/compare-after-en.png" width="1920" height="960" loading="lazy" decoding="async" alt="Release Pick puts the download button for LocalSend-1.19.1.dmg above the notes.">
+              </picture>
+            </div>
+            <input class="compare-range" type="range" min="0" max="100" value="40" aria-label="Share of the image showing GitHub without Release Pick" aria-describedby="compare-help">
+            <span class="compare-handle" aria-hidden="true"></span>
+            <button class="compare-toggle" type="button" aria-describedby="compare-help"></button>
+          </div>
+        </div>
+        <figcaption>
+          <span>LocalSend <!-- fill:tag --> · macOS</span>
+          <span id="compare-help">
+            <span>Drag the divider or use the ← and → keys.</span>
+            <span>Tap the screenshot to switch views.</span>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+
     <section class="wrap devices">
       <h2>Files for your other devices</h2>
 
