@@ -46,8 +46,8 @@
           <h1><span>25 个文件，</span><span>你只需要一个</span></h1>
           <p>下载软件，不用先翻完几屏更新日志。Release Pick 会把适合你电脑的安装包放在每个版本的最上面，太长的日志也会先折起来。</p>
           <div class="actions">
-            <a class="button" id="get" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->下载 Chrome 扩展</a>
-            <p>免费，支持电脑版 Chrome。<a href="#install">怎么安装</a></p>
+            <a class="button" href="https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch"><!-- fill:storeIcon -->添加至 Chrome</a>
+            <p>免费，支持桌面版 Chrome。<a href="#zip">用 ZIP 手动安装</a></p>
           </div>
         </div>
         <div class="inspection">
@@ -204,28 +204,31 @@
       <div class="wrap">
         <div>
           <h2>安装到 Chrome</h2>
-          <p>还没上架应用商店，先手动加载一下。</p>
-          <a class="button" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->下载 ZIP</a>
+          <p>从 Chrome 应用商店安装，后续由 Chrome 自动更新。</p>
+          <a class="button" href="https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch"><!-- fill:storeIcon -->添加至 Chrome</a>
         </div>
-        <ol>
-          <li>
-            <h3>解压 ZIP</h3>
-            <p>放进一个不会被顺手删掉的文件夹，Chrome 会一直从这里读取。</p>
-          </li>
-          <li>
-            <h3>打开扩展程序页面</h3>
-            <p>地址栏输 <code>chrome://extensions</code> <span id="copy-address"><span class="unseen grp-copy-status" role="status"></span></span>，打开右上角<b>开发者模式</b>。</p>
-          </li>
-          <li>
-            <h3>加载文件夹</h3>
-            <p>点<b>加载未打包的扩展程序</b>，选中里面直接有 <code>manifest.json</code> 的那个文件夹。</p>
-          </li>
-          <li>
-            <h3>打开一个版本页</h3>
-            <p>比如 <a href="https://github.com/localsend/localsend/releases">LocalSend</a>，第一个版本上面就能看到 Release Pick。</p>
-          </li>
-        </ol>
-        <p class="aside">更新时覆盖解压到同一个目录，点扩展卡片上的<b>重新加载</b>，再刷新 GitHub 页面。</p>
+        <div>
+          <h3>去 GitHub 试试</h3>
+          <p>打开 <a href="https://github.com/localsend/localsend/releases">LocalSend 版本页</a>，或刷新已打开的 GitHub 版本页。第一个版本上方就能看到 Release Pick。</p>
+          <details>
+            <summary>用 ZIP 手动安装（备用）</summary>
+            <ol>
+              <li>
+                <h3><a id="zip" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip">下载 ZIP</a> 并解压</h3>
+                <p>请保留解压后的文件夹，Chrome 会一直从这里加载扩展。</p>
+              </li>
+              <li>
+                <h3>打开扩展程序页面</h3>
+                <p>在地址栏输入 <code>chrome://extensions</code> <span id="copy-address"><span class="unseen grp-copy-status" role="status"></span></span>，打开右上角<b>开发者模式</b>。</p>
+              </li>
+              <li>
+                <h3>加载文件夹</h3>
+                <p>点击<b>加载未打包的扩展程序</b>，选择直接包含 <code>manifest.json</code> 的那个文件夹。</p>
+              </li>
+            </ol>
+            <p class="aside">手动更新时，将新版 ZIP 解压到原文件夹并替换旧文件，点击扩展卡片上的<b>重新加载</b>，再刷新 GitHub 页面。</p>
+          </details>
+        </div>
       </div>
     </section>
   </main>

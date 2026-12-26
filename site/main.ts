@@ -120,11 +120,3 @@ void startDemo();
 setupComparison($('.compare'));
 
 $('#copy-address').append(copyButton('chrome://extensions', m, m.copyLink, m.copyLink, m.copied));
-
-// The ZIP alone is not enough, so the download also leads to the steps that follow it.
-const steps = $('#install h2');
-steps.tabIndex = -1;
-$('#get').addEventListener('click', () => {
-  $('#install').scrollIntoView();
-  steps.focus({ preventScroll: true });
-});

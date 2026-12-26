@@ -8,10 +8,14 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch"><img src="docs/install-chrome-zh.svg" width="230" height="46" alt="从 Chrome 应用商店添加至 Chrome"></a>
+</p>
+
+<p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
   &nbsp; | &nbsp;
   <a href="https://dipsysu.github.io/release-pick-for-github/zh/">在线演示</a> ·
-  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><strong>下载 Chrome 扩展 ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip">下载 ZIP</a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">版本说明</a>
 </p>
 
@@ -26,12 +30,23 @@
 
 ## 安装到 Chrome
 
-1. [下载 `release-pick-for-github-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip)，解压到一个可以长期保留的文件夹。GitHub 自动生成的 **Source code** 压缩包需要自行构建。
-2. 在桌面版 Chrome 地址栏输入 `chrome://extensions`，打开右上角的「开发者模式」。
-3. 点击「加载未打包的扩展程序」，选择解压后直接包含 `manifest.json` 的文件夹。
-4. 打开 [RustDesk 版本列表](https://github.com/rustdesk/rustdesk/releases)，或刷新已打开的 GitHub 标签页。第一个版本上方会出现 **Release Pick** 工具栏。
+用桌面版 Chrome 打开 [Chrome 应用商店里的 Release Pick for GitHub](https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch)，点击「添加至 Chrome」。之后 Chrome 会自动更新扩展。
 
-**更新扩展**时，将新版 ZIP 的内容解压到原文件夹并替换旧文件，在 `chrome://extensions` 中点击扩展卡片上的「重新加载」，然后刷新 GitHub 标签页。
+如果之前用 ZIP 安装过，请在 `chrome://extensions` 中停用手动加载的版本，避免两个版本同时运行。
+
+打开 [RustDesk 版本列表](https://github.com/rustdesk/rustdesk/releases)，或刷新已打开的 GitHub 版本页。第一个版本上方会出现 **Release Pick** 工具栏。
+
+<details>
+<summary>用 ZIP 手动安装（备用）</summary>
+
+[下载 `release-pick-for-github-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip)，解压到一个可以长期保留的文件夹。GitHub 自动生成的 **Source code** 压缩包需要自行构建。
+
+1. 在桌面版 Chrome 地址栏输入 `chrome://extensions`，打开右上角的「开发者模式」。
+2. 点击「加载未打包的扩展程序」，选择解压后直接包含 `manifest.json` 的文件夹。
+
+手动更新时，将新版 ZIP 的内容解压到原文件夹并替换旧文件，在 `chrome://extensions` 中点击对应扩展卡片上的「重新加载」，然后刷新 GitHub 标签页。
+
+</details>
 
 ## 怎么找到需要的文件
 
@@ -98,7 +113,7 @@ npm test
 npm run build
 ```
 
-按上面的安装步骤加载生成的 `dist/` 目录。如需按发布工作流的方式打包，在 Git 仓库中使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.3 release-pick-for-github-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。ZIP 内的文件日期取自当前提交，也可以用环境变量 `SOURCE_DATE_EPOCH` 指定。
+在 `chrome://extensions` 中打开「开发者模式」，点击「加载未打包的扩展程序」，选择生成的 `dist/` 目录。如需按发布工作流的方式打包，在 Git 仓库中使用 Python 3 运行 `python3 scripts/package-extension.py v0.2.3 release-pick-for-github-chrome.zip`。标签要与 npm 包和扩展清单中的版本一致。ZIP 内的文件日期取自当前提交，也可以用环境变量 `SOURCE_DATE_EPOCH` 指定。
 
 推送形如 `v0.2.3` 的正式版标签会触发[发布工作流](.github/workflows/release.yml)。GitHub Actions 会先运行检查和测试，再构建扩展，发布 ZIP 和 SHA-256 校验文件。若存在 `.github/releases/<标签>.md`，工作流会使用其中的发布说明。
 

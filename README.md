@@ -8,10 +8,14 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch"><img src="docs/install-chrome-en.svg" width="230" height="46" alt="Add to Chrome from the Chrome Web Store"></a>
+</p>
+
+<p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
   &nbsp; | &nbsp;
   <a href="https://dipsysu.github.io/release-pick-for-github/">Live demo</a> ·
-  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><strong>Download Chrome ZIP</strong></a> ·
+  <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip">Download ZIP</a> ·
   <a href="https://github.com/DipsySu/release-pick-for-github/releases/latest">Release notes</a>
 </p>
 
@@ -26,12 +30,23 @@
 
 ## Install in Chrome
 
-1. [Download `release-pick-for-github-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip) and extract it to a folder you can keep. GitHub's **Source code** archives require a separate build.
-2. Open `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
-3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Open [RustDesk Releases](https://github.com/rustdesk/rustdesk/releases) or refresh an existing GitHub tab. Look for **Release Pick** above the first release.
+In desktop Chrome, open [Release Pick for GitHub in the Chrome Web Store](https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch) and click **Add to Chrome**. Chrome updates the extension automatically.
 
-**Updating** — Replace the files in the same folder with the contents of the new ZIP. Click **Reload** on the extension card in `chrome://extensions`, then refresh your GitHub tabs.
+If you already use the ZIP version, disable that copy in `chrome://extensions` so only one copy runs.
+
+Open [RustDesk Releases](https://github.com/rustdesk/rustdesk/releases) or refresh an open GitHub release page. **Release Pick** appears above the first release.
+
+<details>
+<summary>Install manually from a ZIP</summary>
+
+[Download `release-pick-for-github-chrome.zip`](https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip) and extract it to a folder you can keep. GitHub's **Source code** archives require a separate build.
+
+1. Open `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
+2. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+
+To update manually, replace the files in the same folder with the new ZIP contents. Click **Reload** on its extension card in `chrome://extensions`, then refresh your GitHub tabs.
+
+</details>
 
 ## Find a download
 
@@ -98,7 +113,7 @@ npm test
 npm run build
 ```
 
-Load the resulting `dist/` folder using the installation steps above. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.3 release-pick-for-github-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
+In `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the resulting `dist/` folder. To package it the same way as the release workflow, run `python3 scripts/package-extension.py v0.2.3 release-pick-for-github-chrome.zip` with Python 3 in a Git checkout. The tag must match the package and extension versions. Files in the ZIP carry the date of the current commit, or the one in `SOURCE_DATE_EPOCH` if it is set.
 
 Pushing a stable version tag such as `v0.2.3` starts the [release workflow](.github/workflows/release.yml). GitHub Actions runs the checks, builds the extension and publishes the ZIP and its SHA-256 checksum. Release notes come from `.github/releases/<tag>.md` when available.
 

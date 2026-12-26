@@ -3,6 +3,8 @@ import { renderSVG } from 'uqr';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import english from '../site/index.html?raw';
 import chinese from '../site/zh/index.html?raw';
+import readmeEn from '../README.md?raw';
+import readmeZh from '../README.zh-CN.md?raw';
 import brand from '../site/icon.svg?raw';
 import peek from '../site/peek.svg?raw';
 import releaseWorkflow from '../.github/workflows/release.yml?raw';
@@ -13,6 +15,9 @@ import { createDownloadCommand } from '../src/core/download-command';
 import { getMessages } from '../src/core/i18n';
 
 const parse = (html: string) => new DOMParser().parseFromString(fillPage(html, brand + peek), 'text/html');
+const store = 'https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch';
+const project = `https://github.com/DipsySu/${packageJson.name}`;
+const zip = `${project}/releases/latest/download/${releaseWorkflow.match(/release\/(\S+\.zip)$/m)![1]}`;
 const pages = [
   { language: 'en', html: english, folder: '/' },
   { language: 'zh-CN', html: chinese, folder: '/zh/' },
@@ -84,12 +89,35 @@ describe('website content', () => {
       }
     });
 
-  // Chrome's own names in both languages. The extension cannot be installed without these buttons.
   it.each([
-    ['en', english, ['Developer mode', 'Load unpacked', 'Reload']],
-    ['zh-CN', chinese, ['开发者模式', '加载未打包的扩展程序', '重新加载']],
-  ] as const)('names the buttons on chrome://extensions as Chrome does (%s)', (_, html, names) => {
-    expect(texts(parse(html), '.install b')).toEqual(names);
+    ['en', readmeEn],
+    ['zh', readmeZh],
+  ])('links the %s README button and install steps to the store, with the release ZIP as a fallback', (lang, readme) => {
+    const button = parse(readme).querySelector(`a[href="${store}"] img`);
+    expect(button?.getAttribute('src')).toBe(`docs/install-chrome-${lang}.svg`);
+    expect(button?.getAttribute('alt')).toContain('Chrome');
+    expect(readme).toContain(`](${store})`);
+    expect(readme).toContain(`href="${zip}"`);
+    expect(parse(readme).querySelector('details')?.textContent).toContain(`](${zip})`);
+  });
+
+  // Developer mode and manual updates only apply to the unpacked ZIP.
+  it.each([
+    ['en', english, 'Add to Chrome', ['Developer mode', 'Load unpacked', 'Reload']],
+    ['zh-CN', chinese, '添加至 Chrome', ['开发者模式', '加载未打包的扩展程序', '重新加载']],
+  ] as const)('offers the store first and keeps the ZIP instructions separate (%s)', (_, html, label, names) => {
+    const page = parse(html);
+    for (const selector of ['.actions', '.install']) {
+      const link = page.querySelector(`${selector} a.button`)!;
+      expect(link.getAttribute('href')).toBe(store);
+      expect(link.textContent).toBe(label);
+      expect(link.closest('details')).toBeNull();
+    }
+    const manual = page.querySelector('.install details')!;
+    expect(manual.hasAttribute('open')).toBe(false);
+    expect(page.querySelector('.actions a[href="#zip"]')).not.toBeNull();
+    expect(manual.querySelector('#zip')?.getAttribute('href')).toBe(zip);
+    expect(texts(manual, 'b')).toEqual(names);
   });
 
   it('shows the files that the extension picks for the other devices', () => {
@@ -108,16 +136,14 @@ describe('website content', () => {
 
   it.each(pages)('links from the $language page only to approved addresses', ({ html, folder }) => {
     const page = parse(html);
-    const project = `https://github.com/DipsySu/${packageJson.name}`;
     const site = `https://dipsysu.github.io/${packageJson.name}`;
-    const zip = releaseWorkflow.match(/release\/(\S+\.zip)$/m)![1];
     const links = [...page.querySelectorAll<HTMLAnchorElement>('body a')].map((link) => link.getAttribute('href')!);
     for (const link of links) {
       if (link.startsWith('#')) expect(page.querySelector(link), link).not.toBeNull();
       else if (link.startsWith('.')) expect(link).toBe(folder === '/' ? './zh/' : '../');
-      else expect(link === `https://github.com/${repo}/releases` || link === project || link.startsWith(`${project}/`) || link === licenses.documentation, link).toBe(true);
+      else expect(link === store || link === `https://github.com/${repo}/releases` || link === project || link.startsWith(`${project}/`) || link === licenses.documentation, link).toBe(true);
     }
-    expect(links.filter((link) => link.endsWith('.zip'))).toEqual(Array(2).fill(`${project}/releases/latest/download/${zip}`));
+    expect(links.filter((link) => link.endsWith('.zip'))).toEqual([zip]);
     expect(page.querySelector('link[rel=canonical]')!.getAttribute('href')).toBe(site + folder);
     expect(page.querySelector('meta[property="og:url"]')!.getAttribute('content')).toBe(site + folder);
     expect([...page.querySelectorAll('link[hreflang]')].map((link) => link.getAttribute('href')))
@@ -348,22 +374,13 @@ describe('website demo', () => {
     expect(message.textContent).toBe('This is only a demo. On GitHub, the link downloads Source code (zip).');
   });
 
-  it('copies the address of the extensions page and leads from the download to the steps', async () => {
+  it('copies the extensions address in the manual installation instructions', async () => {
     await open(english, windows);
+    $('.install summary').click();
+    expect($<HTMLDetailsElement>('.install details').open).toBe(true);
     $('#copy-address button').click();
     await vi.waitFor(() => expect($('#copy-address [role=status]').textContent).toBe('Copied'));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('chrome://extensions');
-    const steps = vi.fn();
-    $('#install').scrollIntoView = steps;
-    let prevented: boolean | undefined;
-    window.addEventListener('click', (event) => {
-      prevented = event.defaultPrevented;
-      event.preventDefault(); // There is nothing to download from in this test.
-    }, { once: true });
-    $('#get').click();
-    expect(steps).toHaveBeenCalledOnce();
-    expect(document.activeElement).toBe($('#install h2'));
-    expect(prevented).toBe(false);
   });
 
   it.each([

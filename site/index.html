@@ -46,8 +46,8 @@
           <h1><span>25 files.</span> <span>You need one.</span></h1>
           <p>Skip the scroll through long release notes. Release Pick puts the right download for your system at the top of each GitHub release and folds long notes away.</p>
           <div class="actions">
-            <a class="button" id="get" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->Download for Chrome</a>
-            <p>Free Chrome extension for desktop. <a href="#install">How to install</a></p>
+            <a class="button" href="https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch"><!-- fill:storeIcon -->Add to Chrome</a>
+            <p>Free for desktop Chrome. <a href="#zip">Install from ZIP</a></p>
           </div>
         </div>
         <div class="inspection">
@@ -204,28 +204,31 @@
       <div class="wrap">
         <div>
           <h2>Install it in Chrome</h2>
-          <p>Not on the Chrome Web Store yet, so load it unpacked.</p>
-          <a class="button" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip"><!-- fill:icon download -->Download ZIP</a>
+          <p>Install from the Chrome Web Store and Chrome will keep Release Pick up to date.</p>
+          <a class="button" href="https://chromewebstore.google.com/detail/release-pick-for-github/lfnincdjmciffdhhnpbmkeidibnhohch"><!-- fill:storeIcon -->Add to Chrome</a>
         </div>
-        <ol>
-          <li>
-            <h3>Unpack the ZIP</h3>
-            <p>Put the folder somewhere you won’t delete it—Chrome loads the extension from there.</p>
-          </li>
-          <li>
-            <h3>Open the extensions page</h3>
-            <p>Enter <code>chrome://extensions</code> <span id="copy-address"><span class="unseen grp-copy-status" role="status"></span></span> in Chrome’s address bar and turn on <b>Developer mode</b>.</p>
-          </li>
-          <li>
-            <h3>Load the folder</h3>
-            <p>Click <b>Load unpacked</b> and choose the folder that contains <code>manifest.json</code>.</p>
-          </li>
-          <li>
-            <h3>Open a release page</h3>
-            <p>Try <a href="https://github.com/localsend/localsend/releases">LocalSend</a>. Release Pick appears above the first release.</p>
-          </li>
-        </ol>
-        <p class="aside">To update, replace the files in the folder with those from the new ZIP, click <b>Reload</b> on the extension card, and refresh your GitHub tabs.</p>
+        <div>
+          <h3>Try it on GitHub</h3>
+          <p>Open <a href="https://github.com/localsend/localsend/releases">LocalSend Releases</a> or refresh a GitHub release page. Look for Release Pick above the first release.</p>
+          <details>
+            <summary>Install manually from a ZIP</summary>
+            <ol>
+              <li>
+                <h3><a id="zip" href="https://github.com/DipsySu/release-pick-for-github/releases/latest/download/release-pick-for-github-chrome.zip">Download the ZIP</a> and unzip it</h3>
+                <p>Keep the folder in place. Chrome loads the extension from there.</p>
+              </li>
+              <li>
+                <h3>Open the extensions page</h3>
+                <p>Enter <code>chrome://extensions</code> <span id="copy-address"><span class="unseen grp-copy-status" role="status"></span></span> in Chrome’s address bar and turn on <b>Developer mode</b>.</p>
+              </li>
+              <li>
+                <h3>Load the folder</h3>
+                <p>Click <b>Load unpacked</b> and choose the folder that contains <code>manifest.json</code>.</p>
+              </li>
+            </ol>
+            <p class="aside">To update a manual installation, unpack the new ZIP into the same folder, click <b>Reload</b> on the extension card, then refresh your GitHub tabs.</p>
+          </details>
+        </div>
       </div>
     </section>
   </main>

@@ -25,6 +25,7 @@ const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '
 
 const parts: Record<string, (value: string) => string> = {
   tag: () => escape(tag),
+  storeIcon: () => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Zm4 0V6a4 4 0 0 1 8 0v1m-4 4v6m-3-3h6"/></svg>`,
   files: () => files.map((file) => `<li>${escape(file.name)}</li>`).join('\n'),
   icon: (name) => {
     if (!Object.hasOwn(ICONS, name)) throw new Error(`There is no icon named "${name}"`);
